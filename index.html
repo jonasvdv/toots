@@ -535,7 +535,7 @@ function fingerTab(vo){
  Object.values(seqs).forEach(q=>{let run=[];for(const x of q.concat([null])){if(x)run.push(x);else{if(run.length)fingerRun(run,svg);run=[]}}});
 }
 function fingerRun(run,svg){
- const local=(c,pos)=>{let k=.03*pos;if(c.f===0)return k+(pos>=5?1:.2);const d=c.f-pos;if(d>=0&&d<=3)return k;if(d===4||d===-1)return k+1.2;return Infinity};
+ const local=(c,pos)=>{let k=.03*pos;if(c.f===0)return k+(pos>=5?1:.2);const d=c.f-pos;if(d>=0&&d<=3)return k;if(d===-1)return k+.3;if(d===4)return k+1.2;return Infinity /* index reaching back a fret is normal; a pinky stretch less so */};
  let prev=null;const steps=[];
  for(const x of run){
   const pitch=OPEN[x.n.str]+x.n.num,cands=[];
