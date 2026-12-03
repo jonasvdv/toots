@@ -83,8 +83,13 @@ async function ensureLoaded() {
 function seekTo(p) {
   p = Math.min(1, Math.max(0, p));
   const t = sc && sc.timer;
-  if (sc && sc.isLoaded && t && t.lastMoment) { sc.seek(p * t.lastMoment / 1000, 'seconds'); sc.percent = p; }
-  else pending = p;
+  if (sc && sc.isLoaded && t && t.lastMoment) {
+    const sec = p * t.lastMoment / 1000;
+    sc.seek(sec, 'seconds'); sc.percent = p;
+    // a seek while playing moves the sound but not abcjs's audio clock, so a later pause would resume elsewhere
+    const mb = sc.midiBuffer;
+    if (mb && mb.isRunning) mb.startTimeSec = window.ABCJS.synth.activeAudioContext().currentTime - sec;
+  } else pending = p;
   setPos(p);
 }
 const failed = (e) => errBox('Afspelen lukte niet: ' + (e && (e.message || e.status) || e));
@@ -107,17 +112,29 @@ async function playFrom(p) {
 /** abcjs's pause() leaves isStarted set; clear it so the next press plays. */
 export function stopAudio() { if (isPlaying()) { sc.pause(); sc.isStarted = false; syncButton(); } }
 
-/** abcjs click listener: play from the tapped note. abcjs only gives notes their times once the sound is loaded,
-    so load first (still inside the tap), then read the time. */
+/** When the highlighting's own timeline (count-in and tempo included) reaches the note or rest that starts at this
+    character of the ABC. Tab numbers share their note's character. A tied-over note has no event of its own: use the
+    one it continues. With repeats, the first time through. */
+function msAtChar(ch) {
+  let best = null;
+  for (const ev of (sc.timer && sc.timer.noteTimings) || []) {
+    if (ev.type !== 'event') continue;
+    const chars = ev.startCharArray || [ev.startChar];
+    if (chars.includes(ch)) return ev.milliseconds;
+    const before = Math.max(...chars.filter((c) => c <= ch));
+    if (before > -Infinity && (!best || before > best.ch)) best = { ch: before, ms: ev.milliseconds };
+  }
+  return best && best.ms;
+}
+
+/** abcjs click listener: play from the tapped note (or tab number). The note's time comes from the same timeline
+    that drives the highlighting; abcjs only builds it once the sound is loaded, so load first (still inside the tap). */
 export function onNoteClick(abcElem) {
-  if (!sc || !abcElem) return;
+  if (!sc || !abcElem || typeof abcElem.startChar !== 'number') return;
   ensureLoaded().then(() => {
-    let ms = abcElem.currentTrackMilliseconds;
-    if (Array.isArray(ms)) ms = ms[0];
-    if (typeof ms !== 'number') return;
-    const intro = $('#metro').checked ? state.tune.millisecondsPerMeasure() : 0;
-    const total = sc.timer && sc.timer.lastMoment; if (!total) return;
-    playFrom((ms + intro) * 100 / sc.warp / total);
+    const ms = msAtChar(abcElem.startChar), total = sc.timer && sc.timer.lastMoment;
+    if (ms === null || !total) return;
+    playFrom(ms / total);
   }).catch(failed);
 }
 
