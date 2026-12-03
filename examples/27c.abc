@@ -1,0 +1,10 @@
+X:1
+T:Andante (oefening 27c)
+M:2/4
+L:1/16
+Q:1/4=60
+K:C
+!mf!E4- EDEF | G6 C2 | A4- AGFE | D4 z4 | F6 GF | E2G2 C4 | !>(!D6 DC | B,4 z4!>)! |
+!mp!A4 (3A2G2F2 | G2E2 C4 | F4- FGFE | D4 z4 | !<(!A6 AB | c2G4E2 | A6 Bc | B4 z4!<)! |
+[K:clef=bass] !f!C4- CB,A,C | B,2E,4E,2 | A,6 G,F, || G,4 z2 C,2 |: A,6 A,B, | C2G,4E,2 |
+[1 !<(!F,4 (3F,2G,2A,2 | G,6 !staccato!C,2!<)! :|[2 !>(!F,6 E,D, | !fermata!C,8!>)! |]

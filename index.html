@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ABC-oefenspeler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, like a page from a theory workbook
+   IDEA: an engraved sheet-music page on a music stand, with the workbook's index beside it
+   PICTURE: the rendered score itself, large, lighting up as it plays
+   COLOUR and TYPE: paper white, ink black, one warm gold accent; Cormorant + Source Sans
+   LAYOUT: title, player and options, score, then library beside the ABC editor */
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ea,#17150f);--paper:light-dark(#fffefa,#f6f2e6);--ink:light-dark(#1d1b16,#efe9da);--muted:light-dark(#6b6556,#b3aa94);--line:light-dark(#e3ddcf,#3a3528);--gold:#b8924a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:auto}
+h1{font:600 clamp(32px,5vw,48px)/1.05 "Cormorant Garamond",Georgia,serif;margin:0 0 6px;text-wrap:balance}
+h2{font:600 24px/1.2 "Cormorant Garamond",Georgia,serif;margin:0 0 10px}
+.tag{display:inline-block;background:var(--gold);color:#fff;padding:2px 14px;border-radius:3px;font-weight:600;margin-bottom:12px}
+.sub{color:var(--muted);margin:0 0 20px}
+.row{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:14px}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;cursor:pointer}.chk input{width:22px;height:22px;accent-color:var(--gold);margin:0}
+.lbl{display:inline-flex;align-items:center;gap:8px;font-weight:600}
+select,button,.file{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:0 14px;border:1px solid var(--gold);background:transparent;color:var(--ink);border-radius:4px;cursor:pointer}
+select{font-size:16px;padding:0 8px}
+button.primary{background:var(--gold);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+/* abcjs audio widget, restyled */
+#audio{width:min(100%,520px)}
+.abcjs-inline-audio{display:flex;align-items:center;gap:6px;height:48px;padding:0 10px;background:var(--paper);color:#1d1b16;border-radius:24px;box-shadow:0 1px 2px #0002}
+.abcjs-inline-audio .abcjs-btn{width:40px;height:40px;flex:none;display:grid;place-items:center;border:0;background:transparent;color:#1d1b16;padding:0;min-height:0;border-radius:50%}
+.abcjs-inline-audio .abcjs-btn svg{width:22px;height:22px;fill:currentColor}
+.abcjs-inline-audio .abcjs-midi-start{background:var(--gold);color:#fff}
+.abcjs-inline-audio .abcjs-midi-start .abcjs-pause-svg,.abcjs-inline-audio .abcjs-midi-start .abcjs-loading-svg{display:none}
+.abcjs-inline-audio .abcjs-midi-start.abcjs-pushed .abcjs-play-svg{display:none}
+.abcjs-inline-audio .abcjs-midi-start.abcjs-pushed .abcjs-pause-svg{display:inline}
+.abcjs-inline-audio .abcjs-midi-start.abcjs-loading .abcjs-play-svg,.abcjs-inline-audio .abcjs-midi-start.abcjs-loading .abcjs-pause-svg{display:none}
+.abcjs-inline-audio .abcjs-midi-start.abcjs-loading .abcjs-loading-svg{display:inline;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.abcjs-inline-audio .abcjs-midi-loop,.abcjs-inline-audio .abcjs-tempo-wrapper{display:none}
+.abcjs-inline-audio .abcjs-midi-progress-background{flex:1;height:8px;background:#e6dfcf;border-radius:4px;position:relative;cursor:pointer;margin:0 8px}
+.abcjs-inline-audio .abcjs-midi-progress-indicator{position:absolute;top:-4px;width:4px;height:16px;background:var(--gold);border-radius:2px;margin-left:-2px}
+.abcjs-inline-audio .abcjs-midi-clock{font:600 14px "Source Sans 3",sans-serif;font-variant-numeric:tabular-nums;min-width:4.2ch;text-align:right;color:#6b6556}
+.sheet{background:var(--paper);color:#1d1b16;border-radius:6px;box-shadow:0 1px 2px #0002,0 12px 32px #0001;padding:clamp(10px,2.5vw,32px);min-height:220px}
+#paper svg{display:block;max-width:100%;height:auto}
+#paper .abcjs-highlight{fill:#a0761f}
+#paper .abcjs-note,#paper .abcjs-rest{cursor:pointer}
+.hint{font-size:13px;color:var(--muted);margin:10px 2px 0}
+.msg{font-size:14px;color:#9a3d22;margin:8px 0 0;white-space:pre-wrap}
+.grid{margin-top:28px;display:grid;gap:28px;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.lib ul{list-style:none;padding:0;margin:0;border-top:1px solid var(--line)}
+.lib li{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.lib li>button{flex:1;text-align:left;border:0;background:none;padding:10px 4px;min-height:52px;display:block;border-radius:0}
+.lib li>button b{display:block;font:600 20px/1.2 "Cormorant Garamond",Georgia,serif}
+.lib li>button small{color:var(--muted);font-weight:400;font-size:13px}
+.lib li.on>button b{color:var(--gold)}
+.lib li .del{flex:none;border:0;min-height:44px;padding:0 10px;color:var(--muted);font-size:13px}
+.pill{display:inline-block;font-size:11px;font-weight:600;border:1px solid var(--gold);color:var(--gold);border-radius:10px;padding:0 7px;margin-left:6px;vertical-align:2px}
+.store{font-size:13px;color:var(--muted);margin:10px 0 0}
+textarea{width:100%;min-height:320px;resize:vertical;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--paper);color:#1d1b16;border:1px solid var(--line);border-radius:6px;padding:12px;tab-size:2}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.file{display:inline-flex;align-items:center}.file input{position:absolute;opacity:0;width:1px;height:1px}
+.dirty{font-size:13px;color:var(--gold);font-weight:600}
+.small{font-size:13px;color:var(--muted)}
+@media(max-width:440px){.opts{gap:8px 12px}.chk{gap:6px}}
+</style></head><body>
+<div class="band">
+<span class="tag">Oefenspeler</span>
+<h1 id="title">ABC-oefenspeler</h1>
+<p class="sub" id="meta">Laad of schrijf ABC-notatie; partituur en klank volgen vanzelf.</p>
+
+<div class="row"><div id="audio"></div></div>
+<div class="row opts">
+ <label class="chk"><input type="checkbox" id="metro"> Metronoom</label>
+ <label class="chk"><input type="checkbox" id="loop"> Herhaal</label>
+ <label class="chk"><input type="checkbox" id="swing"> Swing</label>
+ <label class="lbl" for="rate">Tempo <select id="rate"><option value="50">50%</option><option value="60">60%</option><option value="75">75%</option><option value="90">90%</option><option value="100" selected>100%</option><option value="110">110%</option><option value="125">125%</option></select></label>
+</div>
+<div class="row opts">
+ <label class="lbl" for="inst">Klank <select id="inst"><option value="26">Jazzgitaar</option><option value="24">Nylongitaar</option><option value="0">Piano</option></select></label>
+ <label class="chk"><input type="checkbox" id="tab"> Gitaartab</label>
+</div>
+
+<div class="sheet"><div id="paper" aria-label="Partituur"></div></div>
+<p class="hint">Tik op een noot om de weergave daar te laten verdergaan. De noot die klinkt, kleurt goud mee.</p>
+<p class="msg" id="err" hidden></p>
+
+<div class="grid">
+ <section class="lib">
+  <h2>Bibliotheek</h2>
+  <ul id="list"></ul>
+  <p class="store" id="store">Bibliotheek laden…</p>
+ </section>
+ <section>
+  <h2>ABC-notatie <span class="dirty" id="dirty" hidden>niet opgeslagen</span></h2>
+  <textarea id="abc" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="ABC-notatie"></textarea>
+  <p class="msg" id="warn" hidden></p>
+  <div class="tools">
+   <button class="primary" id="save">Opslaan</button>
+   <button id="new">Nieuw stuk</button>
+   <label class="file">Importeer .abc<input type="file" id="imp" accept=".abc,.txt,text/plain"></label>
+   <button id="dl">Download .abc</button>
+   <button id="copy">Kopieer</button>
+  </div>
+  <p class="small">Tip: een octaafsleutel zoals <code>K:C clef=treble-8</code> (gitaar) klinkt een octaaf lager dan genoteerd. <code>%%MIDI program 0</code> in de ABC kiest zelf een klank.</p>
+ </section>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/abcjs/6.7.3/abcjs-basic-min.js"></script>
+<script>{
+const $=s=>document.querySelector(s);
+const EXAMPLES=[
+{id:'ex-jazz',example:true,inst:26,swing:true,abc:`X:1
+T:Jazz toon
+M:C|
+L:1/8
+Q:1/2=72
+R:Swing
+K:C clef=treble-8
+Z3 | z4 e'2c'2 | e'8- | e'2 d'c' d'e' c'2 | a4 e4- | e2 z2 e'2c'2 |
+d' d'3- d'4 | z2 c'a c'a c'2 | b8- | b4 z e'2 c' | e' e'2 e'- e'4 |
+z2 d'c' d'e' c'2 | a4 e4- | e4 z2 e2 | g2 eg a2 c'2 | e' d'3 c'4 |
+a8- | a2 z2 (3e'2e'2c'2 | e'2 e'6 | z e'd'c' d'e' c'2 | a4 e4- |
+e2 z2 e'2c'2 | d' d'2 d'- d'4 | z2 c'a c'a c'2 | b8- | b4 z e'e'c' |
+e' e'3- e'4 | z2 d'c' d'e' c'2 | a4 e4- | e4 z2 e2 | g2 eg a2 c'2 |
+e' d'3 c'4 | a8- | a8 |]`},
+{id:'ex-27c',example:true,inst:0,swing:false,abc:`X:1
+T:Andante (oefening 27c)
+M:2/4
+L:1/16
+Q:1/4=60
+K:C
+!mf!E4- EDEF | G6 C2 | A4- AGFE | D4 z4 | F6 GF | E2G2 C4 | !>(!D6 DC | B,4 z4!>)! |
+!mp!A4 (3A2G2F2 | G2E2 C4 | F4- FGFE | D4 z4 | !<(!A6 AB | c2G4E2 | A6 Bc | B4 z4!<)! |
+[K:clef=bass] !f!C4- CB,A,C | B,2E,4E,2 | A,6 G,F, || G,4 z2 C,2 |: A,6 A,B, | C2G,4E,2 |
+[1 !<(!F,4 (3F,2G,2A,2 | G,6 !staccato!C,2!<)! :|[2 !>(!F,6 E,D, | !fermata!C,8!>)! |]`}];
+const NEW_ABC=`X:1
+T:Nieuw stuk
+M:4/4
+L:1/8
+Q:1/4=90
+K:C
+C2 D2 E2 F2 | G4 G4 | A2 A2 G4 | F2 E2 D2 C2 |]`;
+
+const SF=new URL('soundfont/',location.href).href;
+const head=(abc,k)=>{const m=abc.match(new RegExp('^'+k+':\\s*(.*)$','m'));return m?m[1].trim():''};
+const titleOf=abc=>head(abc,'T')||'Zonder titel';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const newId=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+/* ---------- state ---------- */
+let mine=[];           // own pieces {id,abc,inst,swing,updated}
+let cur=null;          // current piece object (copy)
+let dirty=false,visualObj=null,synth=null,tuneReady=false;
+const ed=$('#abc');
+try{mine=JSON.parse(localStorage.getItem('abc-oefenspeler-lib')||'[]')}catch(e){}
+const prefs=(()=>{try{return JSON.parse(localStorage.getItem('abc-oefenspeler-prefs')||'{}')}catch(e){return{}}})();
+const savePrefs=()=>{try{localStorage.setItem('abc-oefenspeler-prefs',JSON.stringify({metro:$('#metro').checked,loop:$('#loop').checked,rate:$('#rate').value,tab:$('#tab').checked,last:cur&&cur.id}))}catch(e){}};
+$('#metro').checked=!!prefs.metro;$('#loop').checked=!!prefs.loop;$('#tab').checked=!!prefs.tab;if(prefs.rate)$('#rate').value=prefs.rate;
+
+/* ---------- library ---------- */
+function allPieces(){return[...mine.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)),...EXAMPLES]}
+function renderList(){
+ const ul=$('#list');ul.innerHTML='';
+ allPieces().forEach(p=>{
+  const li=document.createElement('li');if(cur&&p.id===cur.id)li.className='on';
+  const b=document.createElement('button');const meta=[head(p.abc,'M')&&'maat '+head(p.abc,'M'),head(p.abc,'Q')&&head(p.abc,'Q')].filter(Boolean).join(' · ');
+  b.innerHTML=`<b>${esc(titleOf(p.abc))}${p.example?'<span class="pill">voorbeeld</span>':''}</b><small>${esc(meta)}</small>`;
+  b.onclick=()=>{if(dirty&&!confirmLeave())return;open(p)};li.appendChild(b);
+  if(!p.example){const d=document.createElement('button');d.className='del';d.textContent='Verwijder';d.setAttribute('aria-label','Verwijder '+titleOf(p.abc));d.onclick=()=>askDelete(p,d);li.appendChild(d)}
+  ul.appendChild(li);
+ });
+}
+let leaveArmed=0;
+function confirmLeave(){ // no confirm() in the frame: second click within 4 s discards changes
+ if(Date.now()-leaveArmed<4000)return true;leaveArmed=Date.now();
+ showWarn('Je hebt niet-opgeslagen wijzigingen. Klik nog eens om ze te negeren, of druk eerst op Opslaan.');return false}
+function askDelete(p,btn){
+ if(btn.dataset.armed){remove(p);return}
+ btn.dataset.armed='1';btn.textContent='Zeker?';setTimeout(()=>{if(btn.isConnected){delete btn.dataset.armed;btn.textContent='Verwijder'}},4000)}
+
+/* storage: claude db (private per person), with localStorage as fallback/cache */
+let db=null,uid=null;
+const cacheLocal=()=>{try{localStorage.setItem('abc-oefenspeler-lib',JSON.stringify(mine))}catch(e){}};
+const col=()=>db.collection('data/users/'+uid);
+async function persist(p){cacheLocal();if(db&&uid){try{await col().doc(p.id).set({abc:p.abc,inst:p.inst,swing:!!p.swing,updated:p.updated})}catch(e){storeMsg('Opslaan in je account mislukte; het stuk staat wel in deze browser.')}}}
+async function remove(p){mine=mine.filter(x=>x.id!==p.id);cacheLocal();if(db&&uid){try{await col().doc(p.id).delete()}catch(e){}}
+ if(cur&&cur.id===p.id)open(allPieces()[0]);else renderList()}
+const storeMsg=t=>$('#store').textContent=t;
+(async()=>{
+ const t=setTimeout(()=>storeMsg('Opgeslagen in deze browser.'),10000);
+ try{
+  db=window.claude&&await claude.use('db');
+  const user=db&&await claude.use('user');
+  uid=user&&await user.id();
+  if(!db||!uid){clearTimeout(t);storeMsg('Opgeslagen in deze browser.');return}
+  col().onSnapshot(snap=>{
+   clearTimeout(t);
+   const docs=(snap&&(snap.docs||snap))||[];
+   const list=Array.from(docs).map(d=>{const v=typeof d.data==='function'?d.data():(d.data||d);return{id:d.id||v.id,abc:String(v.abc||''),inst:+v.inst||26,swing:!!v.swing,updated:+v.updated||0}}).filter(p=>p.id&&p.abc);
+   // first sync: upload pieces that only exist locally
+   const ids=new Set(list.map(p=>p.id));const localOnly=mine.filter(p=>!ids.has(p.id));
+   mine=[...list,...localOnly];cacheLocal();localOnly.forEach(persist);
+   storeMsg('Opgeslagen in je account: ook beschikbaar op je andere apparaten.');
+   if(cur&&!dirty){const f=mine.find(p=>p.id===cur.id);if(f&&f.abc!==cur.abc)open(f)}
+   renderList();
+  },()=>{clearTimeout(t);storeMsg('Opgeslagen in deze browser.')});
+ }catch(e){clearTimeout(t);storeMsg('Opgeslagen in deze browser.')}
+})();
+
+/* ---------- editor ---------- */
+function open(p){
+ cur={...p};ed.value=p.abc;$('#inst').value=String(p.inst??26);$('#swing').checked=!!p.swing;
+ setDirty(false);hideWarn();renderTune();renderList();savePrefs();
+}
+function setDirty(v){dirty=v;$('#dirty').hidden=!v}
+let tmr=0;
+ed.addEventListener('input',()=>{setDirty(true);clearTimeout(tmr);tmr=setTimeout(renderTune,450)});
+['inst','swing'].forEach(id=>$('#'+id).addEventListener('change',()=>{if(cur){cur.inst=+$('#inst').value;cur.swing=$('#swing').checked;setDirty(true)}loadAudio()}));
+$('#save').onclick=async()=>{
+ const abc=ed.value.trim();if(!abc){showWarn('Er staat nog geen ABC-notatie in de editor.');return}
+ let p;
+ if(!cur||cur.example){p={id:newId(),abc,inst:+$('#inst').value,swing:$('#swing').checked,updated:Date.now()};mine.push(p)}
+ else{p=mine.find(x=>x.id===cur.id);if(!p){p={id:cur.id};mine.push(p)}Object.assign(p,{abc,inst:+$('#inst').value,swing:$('#swing').checked,updated:Date.now()})}
+ cur={...p};setDirty(false);renderList();savePrefs();await persist(p);
+};
+$('#new').onclick=()=>{if(dirty&&!confirmLeave())return;cur={id:newId(),abc:NEW_ABC,inst:26,swing:false,fresh:true};ed.value=NEW_ABC;$('#swing').checked=false;setDirty(true);renderTune();renderList();ed.focus()};
+$('#imp').addEventListener('change',async e=>{
+ const f=e.target.files[0];e.target.value='';if(!f)return;
+ const text=await f.text();
+ const tunes=text.split(/(?=^X:)/m).map(s=>s.trim()).filter(s=>/^X:/m.test(s)||/^T:/m.test(s));
+ if(!tunes.length){showWarn('Geen ABC-stuk gevonden in '+f.name+'.');return}
+ const added=tunes.map(abc=>({id:newId(),abc,inst:/treble-8/.test(abc)?26:0,swing:/^R:\s*swing/im.test(abc),updated:Date.now()}));
+ mine.push(...added);added.forEach(persist);open(added[0]);
+ if(added.length>1)showWarn(added.length+' stukken geïmporteerd in de bibliotheek.');
+});
+$('#copy').onclick=async e=>{try{await navigator.clipboard.writeText(ed.value);e.target.textContent='Gekopieerd'}catch{e.target.textContent='Kopiëren mislukt'}setTimeout(()=>e.target.textContent='Kopieer',2000)};
+let dl=null;(async()=>{try{dl=window.claude&&await claude.use('downloads')}catch(e){}if(!dl)$('#dl').hidden=true})();
+$('#dl').onclick=async()=>{if(!dl)return;const name=(titleOf(ed.value).replace(/[^\p{L}\p{N} _-]+/gu,'').trim()||'stuk')+'.abc';
+ try{await dl.save({filename:name,data:ed.value})}catch(e){showWarn('Downloaden is niet gelukt. Gebruik Kopieer en plak de tekst in een bestand.')}};
+function showWarn(t){const w=$('#warn');w.textContent=t;w.hidden=false}
+function hideWarn(){$('#warn').hidden=true}
+
+/* ---------- score + audio ---------- */
+const hasLib=typeof ABCJS!=='undefined';
+if(!hasLib){$('#err').hidden=false;$('#err').textContent='De muziekbibliotheek (abcjs) kon niet laden. Controleer je verbinding en herlaad de pagina.'}
+let synthControl=null,lastEls=[];
+const cursorControl={
+ onStart(){clearHi()},
+ onFinished(){clearHi()},
+ onBeat(){},
+ onEvent(ev){
+  if(ev.measureStart&&ev.left===null)return;
+  clearHi();
+  (ev.elements||[]).forEach(set=>set.forEach(el=>{el.classList.add('abcjs-highlight');lastEls.push(el)}));
+  const el=lastEls[0];if(el){const r=el.getBoundingClientRect();if(r.top<60||r.bottom>innerHeight-40)el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+ }
+};
+function clearHi(){lastEls.forEach(el=>el.classList.remove('abcjs-highlight'));lastEls=[]}
+if(hasLib&&ABCJS.synth.supportsAudio()){
+ synthControl=new ABCJS.synth.SynthController();
+ synthControl.load('#audio',cursorControl,{displayLoop:true,displayRestart:true,displayPlay:true,displayProgress:true,displayWarp:true});
+}else if(hasLib){$('#audio').textContent='Deze browser kan geen geluid afspelen.'}
+
+function renderTune(){
+ if(!hasLib)return;
+ const abc=ed.value;
+ const w=$('#paper').clientWidth||700;
+ const opts={add_classes:true,foregroundColor:'#1d1b16',staffwidth:Math.max(280,Math.min(w-24,960)),
+  wrap:{minSpacing:1.8,maxSpacing:2.7,preferredMeasuresPerLine:w<520?2:4},scale:w<520?.85:1,
+  clickListener:onClick};
+ if($('#tab').checked)opts.tablature=[{instrument:'guitar',label:'Gitaar'}];
+ let vo;
+ try{vo=ABCJS.renderAbc('paper',abc,opts)[0]}catch(e){showWarn('De ABC kon niet worden gelezen: '+e.message);return}
+ visualObj=vo;
+ const warns=(vo&&vo.warnings)||[];
+ if(warns.length){const tmp=document.createElement('div');showWarn(warns.slice(0,4).map(h=>{tmp.innerHTML=h;return tmp.textContent}).join('\n'))}else hideWarn();
+ const t=titleOf(abc);$('#title').textContent=t;document.title=t+' · ABC-oefenspeler';
+ const meta=[head(abc,'M')&&'maat '+head(abc,'M'),head(abc,'Q')&&'tempo '+head(abc,'Q'),head(abc,'K')&&'toonsoort '+head(abc,'K').replace(/clef=\S+/,'').trim(),head(abc,'R')].filter(Boolean);
+ $('#meta').textContent=meta.join(' · ')||'—';
+ lastW=w;loadAudio();
+}
+function drumFor(){
+ let num=4,den=4;try{const m=visualObj.getMeterFraction();num=m.num;den=m.den}catch(e){}
+ let beats=num;if(den===8&&num%3===0&&num>3)beats=num/3;
+ return 'd'.repeat(beats)+' '+[76,...Array(beats-1).fill(77)].join(' ')+' '+[100,...Array(beats-1).fill(70)].join(' ');
+}
+async function loadAudio(){
+ if(!synthControl||!visualObj)return;
+ clearHi();
+ const options={program:+$('#inst').value,soundFontVolumeMultiplier:1};
+ if($('#swing').checked)options.swing=66;
+ if($('#metro').checked){options.drum=drumFor();options.drumBars=1;options.drumIntro=1}
+ try{
+  await synthControl.setTune(visualObj,false,{soundFontUrl:SF,options});
+  tuneReady=true;applyRate();applyLoop();$('#err').hidden=true;
+ }catch(e){$('#err').hidden=false;$('#err').textContent='Klank kon niet worden voorbereid: '+(e&&e.message||e)}
+}
+function applyRate(){if(!synthControl)return;try{synthControl.setWarp(+$('#rate').value)}catch(e){}}
+function applyLoop(){
+ const b=document.querySelector('#audio .abcjs-midi-loop');if(!b)return;
+ const on=b.classList.contains('abcjs-pushed');if(on!==$('#loop').checked)b.click();
+}
+$('#rate').addEventListener('change',()=>{applyRate();savePrefs()});
+$('#loop').addEventListener('change',()=>{applyLoop();savePrefs()});
+$('#metro').addEventListener('change',()=>{loadAudio();savePrefs()});
+$('#tab').addEventListener('change',()=>{renderTune();savePrefs()});
+function onClick(abcElem){
+ if(!synthControl||!abcElem)return;
+ let ms=abcElem.currentTrackMilliseconds;if(Array.isArray(ms))ms=ms[0];
+ if(typeof ms!=='number')return;
+ try{synthControl.seek(ms/1000,'seconds')}catch(e){}
+}
+let lastW=0;
+new ResizeObserver(()=>{const w=$('#paper').clientWidth;if(Math.abs(w-lastW)>40&&!document.querySelector('#audio .abcjs-midi-start.abcjs-pushed')){clearTimeout(tmr);tmr=setTimeout(renderTune,250)}}).observe($('#paper'));
+
+const start=allPieces().find(p=>p.id===prefs.last)||EXAMPLES[0];
+open(start);
+}</script>
+</body></html>
