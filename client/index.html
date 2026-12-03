@@ -454,7 +454,7 @@ const audioOK=hasLib&&ABCJS.synth.supportsAudio();
 const errBox=t=>{const e=$('#err');if(t){e.textContent=t;e.hidden=false}else e.hidden=true};
 if(!hasLib)errBox('De muziekbibliotheek (abcjs) kon niet laden. Controleer je verbinding en herlaad de pagina.');
 else if(!audioOK)errBox('Deze browser kan geen geluid afspelen.');
-let sc=null,lastEls=[],lastW=0,pending=0,raf=0;
+let lastSeq=null,sc=null,lastEls=[],lastW=0,pending=0,raf=0;
 const playBtn=$('#play'),track=$('#track'),fill=$('#fill'),knob=$('#knob');
 
 const cursorControl={
@@ -483,9 +483,28 @@ function swingNotes(tracks){
   if(eq(m,half)&&(i===0||tr[i-1].start<=ev.start-half+1e-6)&&(i===tr.length-1||tr[i+1].start>=ev.start+half-1e-6)){
    const old=ev.start;ev.start+=shift;if(i>0&&eq(tr[i-1].end,old))tr[i-1].end=ev.start}}});
 }
+/* abcjs's metronome treats a multi-bar rest (Z3) as one bar and skips the others. Put a click on every beat
+   from the first downbeat to the end, accented on each downbeat, wherever abcjs left one out. */
+function fillClicks(tracks){
+ const drum=n=>n.instrument==='percussion'||n.instrument===128; // abcjs's played-note list names the instrument
+ const dt=tracks.find(t=>t.some(drum));if(!dt)return;
+ const drums=dt.filter(drum).sort((a,b)=>a.start-b.start);if(!drums.length)return;
+ let num=4,den=4;try{const m=visualObj.getMeterFraction();num=m.num;den=m.den}catch(e){}
+ const beats=den===8&&num%3===0&&num>3?num/3:num,measure=num/den,beat=measure/beats;
+ const acc=drums[0],plain=drums.find(n=>n.pitch!==acc.pitch)||acc,len=Math.max(.01,acc.end-acc.start);
+ let end=0;tracks.forEach(t=>t.forEach(n=>{if(!drum(n)&&n.end>end)end=n.end}));
+ const have=new Set(drums.map(n=>Math.round(n.start/beat)));
+ for(let k=Math.round(acc.start/beat);k*beat<end-1e-6;k++){
+  if(have.has(k))continue;
+  const t=k*beat,bars=(t-acc.start)/measure,down=Math.abs(bars-Math.round(bars))<1e-6;
+  dt.push({...(down?acc:plain),start:t,end:t+len});
+ }
+ dt.sort((a,b)=>a.start-b.start);
+}
 function audioParams(){
  const p={soundFontUrl:SF,program:+$('#inst').value,soundFontVolumeMultiplier:2.5};
- if($('#swing').checked)p.sequenceCallback=swingNotes;
+ const sw=$('#swing').checked,me=$('#metro').checked;
+ if(sw||me)p.sequenceCallback=tracks=>{if(sw)swingNotes(tracks);if(me)fillClicks(tracks);lastSeq=tracks};
  if($('#metro').checked){p.drum=drumFor();p.drumBars=1;p.drumIntro=1}
  return p;
 }
@@ -754,7 +773,7 @@ function startHero(){stopHero();lightNext();if(!reduce)heroT=setInterval(lightNe
 function stopHero(){clearInterval(heroT)}
 
 /* diagnostics for the browser console */
-window.toots={get controller(){return sc},get tune(){return visualObj}};
+window.toots={get controller(){return sc},get tune(){return visualObj},get sequence(){return lastSeq}};
 
 /* ---------- start ---------- */
 const last=allPieces().find(p=>p.id===prefs.last);
