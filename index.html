@@ -185,7 +185,7 @@ textarea{width:100%;min-height:300px;resize:vertical;font:14px/1.5 ui-monospace,
    </table>
   </div>
   <div>
-   <h2>Voorbeeld</h2>
+   <h2>Een toonladder in ABC</h2>
 <pre class="sample">X:1
 T:Toonladder
 M:4/4
@@ -471,6 +471,8 @@ function setPos(p){p=Math.min(1,Math.max(0,p||0));fill.style.width=p*100+'%';kno
 function syncButton(){const on=!!(sc&&sc.isStarted);playBtn.classList.toggle('playing',on);playBtn.setAttribute('aria-label',on?'Pauzeren':'Afspelen');
  cancelAnimationFrame(raf);if(on){const step=()=>{if(!sc||!sc.isStarted)return;setPos(curPct());raf=requestAnimationFrame(step)};step()}}
 async function ensureLoaded(){
+ /* iPhone: keep playing when the ring switch is on silent (Safari 16.4+). Runs inside the tap, before any await. */
+ try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
  if(sc.isLoaded)return;
  playBtn.classList.add('loading');
  try{await sc.go()}finally{playBtn.classList.remove('loading')}
