@@ -338,7 +338,7 @@ function renderList(){
  allPieces().forEach(p=>{
   const li=document.createElement('li');if(onPlayer&&cur&&p.id===cur.id)li.className='on';
   const b=document.createElement('button');
-  b.innerHTML=`<b>${esc(titleOf(p.abc))}</b><span class="minis">${miniMeta(p.abc)}</span>`;
+  b.innerHTML=`<b>${esc(titleOf(p.abc))}</b>`;
   if(onPlayer&&cur&&p.id===cur.id)b.setAttribute('aria-current','true');
   b.onclick=()=>{if(dirty&&cur&&cur.id!==p.id&&!confirmLeave())return;open(p);drawer(false)};li.appendChild(b);
   if(!p.example){const d=document.createElement('button');d.className='del';d.textContent='Verwijder';d.setAttribute('aria-label','Verwijder '+titleOf(p.abc));d.onclick=()=>askDelete(p,d);li.appendChild(d)}
