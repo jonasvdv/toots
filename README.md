@@ -13,7 +13,7 @@ Practice player for sheet music written in [ABC notation](https://abcnotation.co
 - Sounds: jazz guitar, clean electric guitar, nylon guitar, steel-string guitar, piano (`%%MIDI program` in the ABC overrides)
 - Optional guitar tablature
 - Import `.abc` files (several tunes per file supported), copy, download
-- Library storage: your Claude account when run as a Claude artifact, otherwise the browser (localStorage)
+- Library storage: a SQLite database when served by `node index.js` (see [API](#api)), your Claude account when run as a Claude artifact, otherwise the browser (localStorage)
 
 ## Run locally
 The page loads its samples over HTTP, so serve it instead of opening `index.html` from disk.
@@ -23,7 +23,7 @@ npm install        # express
 npm start          # http://localhost:3000  (PORT / HOST env vars to change)
 ```
 
-`npm run dev` restarts on file changes. Without Node, `python3 -m http.server 8000` also works.
+`npm run dev` restarts on file changes, `npm test` runs the API tests. Needs Node 22.13 or newer (for the built-in `node:sqlite`). Without Node, `python3 -m http.server 8000` also works.
 
 abcjs is loaded from cdnjs; when that is unreachable the page falls back to the bundled copy in `vendor/`, so Toots also works offline.
 
@@ -38,14 +38,40 @@ app.listen(3000);
 ```
 `createRouter({ maxAge: '7d' })` sets the cache lifetime for samples and vendor files. `createApp()` returns a standalone app.
 
-Routes: `/` (app), `/favicon.svg`, `/soundfont/...` (samples, cached), `/examples/*.abc`, `/vendor/abcjs-basic-min.js`, `/healthz`.
+Routes: `/` (app), `/api/...` (library, below), `/favicon.svg`, `/soundfont/...` (samples, cached), `/examples/*.abc`, `/vendor/abcjs-basic-min.js`, `/healthz`.
+
+`createRouter({ db: 'path/to/file.db' })` picks the database file (default `data/toots.db`, or the `TOOTS_DB` env var); `db: ':memory:'` gives a throwaway one and `db: false` turns the API off.
 
 Outside Claude, the "Download .abc" button is hidden and the library lives in the browser.
+
+## API
+Pieces live in SQLite (`data/toots.db`, git-ignored). The page uses the API automatically when it is there; the first time, pieces that were only in that browser are copied up.
+
+| Method | Route | |
+|---|---|---|
+| GET | `/api/pieces` | list: id, title, meter, tempo, key, inst, swing, created, updated (`?include=abc` adds the ABC) |
+| POST | `/api/pieces` | create; JSON `{ "abc": "...", "inst": 26, "swing": true }` or plain ABC text (`Content-Type: text/vnd.abc`, settings as `?inst=26&swing=1`) |
+| GET | `/api/pieces/:id` | one piece with its ABC |
+| GET | `/api/pieces/:id/abc` | the ABC text itself |
+| PUT | `/api/pieces/:id` | create or replace under that id (fields you leave out are kept) |
+| DELETE | `/api/pieces/:id` | delete |
+
+Errors come back as JSON, `{ "error": "..." }`, with status 400 (bad input), 404 or 503 (no database).
+
+```sh
+curl -X POST localhost:3000/api/pieces -H 'Content-Type: text/vnd.abc' --data-binary @examples/jazz.abc
+curl localhost:3000/api/pieces
+```
+
+There is no login: anyone who can reach the server can read and change the library, so keep it on your own machine or network.
 
 ## Layout
 ```
 index.html                 the whole app (HTML, CSS, JS)
 index.js                   Express server / router
+api.js                     /api routes
+store.js                   SQLite storage (node:sqlite)
+test/api.test.js           API tests (npm test)
 favicon.svg                app icon
 soundfont/<instrument>-mp3/<Note>.mp3   samples in the layout abcjs expects (flats, C4 = MIDI 60)
 vendor/abcjs-basic-min.js  abcjs 6.7.3, used when the CDN is unreachable

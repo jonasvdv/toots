@@ -5,20 +5,39 @@
  * Run standalone:   node index.js            (PORT and HOST env vars, default 3000 / 0.0.0.0)
  * Mount elsewhere:  const { createRouter } = require('toots');
  *                   app.use('/toots', createRouter());
+ *
+ * Pieces are stored in SQLite (data/toots.db, or TOOTS_DB) and served under /api; see api.js.
  */
 const path = require('path');
 const express = require('express');
+const { openStore } = require('./store');
+const { createApiRouter, unavailableApi } = require('./api');
 
 const ROOT = __dirname;
+const DEFAULT_DB = process.env.TOOTS_DB || path.join(ROOT, 'data', 'toots.db');
 
 /**
  * Express router that serves the app, its samples and the example .abc files.
  * @param {object} [opts]
  * @param {string|number} [opts.maxAge='7d'] cache lifetime for samples and vendor files
+ * @param {string|false} [opts.db] SQLite file for the library (default data/toots.db or TOOTS_DB);
+ *   ':memory:' for a throwaway one, false for no API (the page then keeps pieces in the browser)
  */
 function createRouter(opts = {}) {
   const maxAge = opts.maxAge ?? '7d';
   const router = express.Router();
+
+  let store = null;
+  if (opts.db !== false) {
+    try {
+      store = openStore(opts.db || DEFAULT_DB);
+      router.use('/api', createApiRouter(store));
+    } catch (e) {
+      console.warn('Toots: geen database (' + e.message + '); stukken blijven in de browser.');
+      router.use('/api', unavailableApi(e.message));
+    }
+  }
+  router.store = store; // for closing on shutdown, and for tests
 
   // Relative URLs in the page (soundfont/…) need a trailing slash on the mount point.
   router.get('/', (req, res, next) => {
@@ -64,8 +83,10 @@ function createRouter(opts = {}) {
 function createApp(opts) {
   const app = express();
   app.disable('x-powered-by');
-  app.use(createRouter(opts));
+  const router = createRouter(opts);
+  app.use(router);
   app.use((req, res) => res.status(404).type('text/plain').send('Not found'));
+  app.store = router.store;
   return app;
 }
 
@@ -74,11 +95,13 @@ module.exports = { createRouter, createApp };
 if (require.main === module) {
   const port = Number(process.env.PORT) || 3000;
   const host = process.env.HOST || '0.0.0.0';
-  const server = createApp().listen(port, host, () => {
+  const app = createApp();
+  const server = app.listen(port, host, () => {
     const shown = host === '0.0.0.0' ? 'localhost' : host;
     console.log(`Toots draait op http://${shown}:${port}/`);
+    if (app.store) console.log(`Bibliotheek: ${DEFAULT_DB}`);
   });
-  const stop = () => server.close(() => process.exit(0));
+  const stop = () => server.close(() => { if (app.store) app.store.close(); process.exit(0); });
   process.on('SIGINT', stop);
   process.on('SIGTERM', stop);
 }
