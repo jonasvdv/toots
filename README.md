@@ -16,7 +16,7 @@ Practice player for sheet music written in [ABC notation](https://abcnotation.co
 - Library storage: a SQLite database when served by `npm start` (see [API](#api)), your Claude account when run as a Claude artifact, otherwise the browser (localStorage)
 
 ## Run locally
-The page loads its samples over HTTP, so serve it instead of opening `client/index.html` from disk.
+The page loads its modules and samples over HTTP, so serve it instead of opening `client/index.html` from disk.
 
 ```sh
 npm install        # express
@@ -67,8 +67,22 @@ There is no login: anyone who can reach the server can read and change the libra
 
 ## Layout
 ```
-client/                        everything the browser loads
-  index.html                   the whole app (HTML, CSS, JS)
+client/                        everything the browser loads (native ES modules, no build step)
+  index.html                   markup; loads abcjs, css/app.css and js/main.js
+  css/app.css                  all styles
+  js/main.js                   start-up: wires the modules together
+  js/state.js                  shared state (library, open piece, rendered tune)
+  js/storage.js                where the library lives: Claude account, the server's API, or the browser
+  js/library.js                sidebar list, delete, phone drawer
+  js/views.js                  #home and #speel screens
+  js/editor.js                 ABC editor; open, save, new, import, copy, download
+  js/score.js                  draws the score with abcjs (line breaks kept when the tab is on)
+  js/tab.js                    guitar tab tuning and position-based fingering
+  js/meta.js                   the cards under the title
+  js/player.js                 synth controller, transport bar, highlighting, tap-to-play
+  js/sequence.js               audio settings; swing and metronome fixes on abcjs's note list
+  js/hero.js                   home page illustration
+  js/examples.js, prefs.js, messages.js, abc.js, dom.js   built-in pieces and small helpers
   favicon.svg                  app icon
   soundfont/<instrument>-mp3/  samples in the layout abcjs expects (<Note>.mp3, flats, C4 = MIDI 60)
   vendor/abcjs-basic-min.js    abcjs 6.7.3, used when the CDN is unreachable

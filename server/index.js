@@ -73,6 +73,14 @@ function createRouter(opts = {}) {
     },
   }));
 
+  // The page's own code and styles: no caching, so an update shows up on the next reload.
+  for (const dir of ['js', 'css']) {
+    router.use('/' + dir, express.static(path.join(CLIENT, dir), {
+      index: false, fallthrough: false,
+      setHeaders: (res) => res.set('Cache-Control', 'no-cache'),
+    }));
+  }
+
   // Bundled abcjs build; the page falls back to it when the CDN is unreachable.
   router.use('/vendor', express.static(path.join(CLIENT, 'vendor'), { maxAge, index: false }));
 
