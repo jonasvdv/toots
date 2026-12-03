@@ -45,6 +45,11 @@ button:disabled{opacity:.45;cursor:default}
 .list li>button{flex:1;text-align:left;border:0;background:none;padding:8px 10px;min-height:52px;display:block;border-radius:6px;font-weight:400}
 .list li>button b{display:block;font:600 19px/1.2 "Cormorant Garamond",Georgia,serif}
 .list li>button small{color:var(--muted);font-size:12.5px}
+.minis{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.mini{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px 0 6px;border:1px solid var(--line);border-radius:999px;background:color-mix(in srgb,var(--paper) 70%,transparent);font:600 12px/1 "Source Sans 3",sans-serif;color:var(--ink);white-space:nowrap}
+.mini .g{color:var(--gold-ink);font:700 14px/1 "Cormorant Garamond",Georgia,serif;display:inline-flex;align-items:center}
+.mini .ts{font-size:9.5px;line-height:.8}.mini .ts.c{font-size:15px}.mini .ts.cut::after{top:-2px;bottom:-2px;width:1.5px}
+.mini svg.nt{width:7px;height:13px;fill:currentColor;stroke:currentColor}
 .list li .del{flex:none;border:0;min-height:40px;padding:0 10px;color:var(--muted);font-size:12.5px;font-weight:600;opacity:0}
 .list li:hover .del,.list li .del:focus-visible,.list li .del[data-armed]{opacity:1}
 @media(hover:none){.list li .del{opacity:1}}
@@ -332,8 +337,8 @@ function renderList(){
  const ul=$('#list');ul.innerHTML='';const onPlayer=!$('#player').hidden;
  allPieces().forEach(p=>{
   const li=document.createElement('li');if(onPlayer&&cur&&p.id===cur.id)li.className='on';
-  const b=document.createElement('button');const meta=[head(p.abc,'M')&&'maat '+head(p.abc,'M'),head(p.abc,'Q')&&head(p.abc,'Q')].filter(Boolean).join(' · ');
-  b.innerHTML=`<b>${esc(titleOf(p.abc))}</b><small>${esc(meta)}</small>`;
+  const b=document.createElement('button');
+  b.innerHTML=`<b>${esc(titleOf(p.abc))}</b><span class="minis">${miniMeta(p.abc)}</span>`;
   if(onPlayer&&cur&&p.id===cur.id)b.setAttribute('aria-current','true');
   b.onclick=()=>{if(dirty&&cur&&cur.id!==p.id&&!confirmLeave())return;open(p);drawer(false)};li.appendChild(b);
   if(!p.example){const d=document.createElement('button');d.className='del';d.textContent='Verwijder';d.setAttribute('aria-label','Verwijder '+titleOf(p.abc));d.onclick=()=>askDelete(p,d);li.appendChild(d)}
@@ -594,6 +599,25 @@ function noteSvg(num,den){
 const NL_NOTE=(l,a)=>a==='#'?l+'is':a==='b'?({E:'Es',A:'As'}[l]||l+'es'):l;
 const MODES={'':'groot',maj:'groot',ion:'groot',m:'klein',min:'klein',aeo:'klein',dor:'dorisch',phr:'frygisch',lyd:'lydisch',mix:'mixolydisch',loc:'locrisch'};
 const MAATNAAM={'2/2':'Alla breve','4/4':'Vierkwartsmaat','3/4':'Driekwartsmaat','2/4':'Tweekwartsmaat','6/8':'Zesachtstemaat','3/8':'Drieachtstemaat','9/8':'Negenachtstemaat','12/8':'Twaalfachtstemaat','5/4':'Vijfkwartsmaat'};
+function meterGlyph(M){
+ if(M==='C')return['<span class="ts c">C</span>','4/4'];
+ if(M==='C|')return['<span class="ts c cut">C</span>','2/2'];
+ const f=M.match(/^(\d+)\s*\/\s*(\d+)$/);return[f?`<span class="ts"><span>${f[1]}</span><span>${f[2]}</span></span>`:esc(M),M];
+}
+function keyLabel(K){
+ const k=K.replace(/(clef|octave|transpose|middle|stafflines)=\S+/g,'').trim();
+ const m=k.match(/^([A-G])([#b]?)\s*([A-Za-z]*)/);if(!m)return esc(k||'C');
+ const md=m[3].toLowerCase();return NL_NOTE(m[1],m[2])+' '+(MODES[md.slice(0,md==='m'?1:3)]||esc(m[3]));
+}
+/* The same facts, as small pills for the library list. */
+function miniMeta(abc){
+ const out=[],M=head(abc,'M'),Q=head(abc,'Q'),K=head(abc,'K');
+ if(M)out.push(`<span class="mini" title="Maat"><span class="g">${meterGlyph(M)[0]}</span></span>`);
+ if(Q){const q=Q.match(/(\d+)\s*\/\s*(\d+)\s*=\s*(\d+)/),bare=Q.match(/^\s*(\d+)\s*$/);
+  if(q||bare)out.push(`<span class="mini" title="Tempo"><span class="g">${q?noteSvg(+q[1],+q[2]):'♩'}</span>${q?q[3]:bare[1]}</span>`)}
+ if(K)out.push(`<span class="mini" title="Toonsoort">${keyLabel(K)}</span>`);
+ return out.join('');
+}
 function metaChips(abc,vo){
  const out=[];
  const M=head(abc,'M');
