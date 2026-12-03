@@ -28,7 +28,8 @@ export function renderTune(keepPlaying) {
   const abc = $('#abc').value;
   const w = $('#paper').clientWidth || 700;
   const opts = {
-    add_classes: true, foregroundColor: '#1d1b16', staffwidth: Math.max(280, Math.min(w - 30, 960)),
+    add_classes: true, foregroundColor: '#1d1b16', selectionColor: '#1d1b16', // a tapped note is not painted red: the playback highlight shows where you are
+    staffwidth: Math.max(280, Math.min(w - 30, 960)),
     wrap: { minSpacing: 1.8, maxSpacing: 2.7, preferredMeasuresPerLine: w < 520 ? 2 : 4 }, scale: w < 520 ? 0.85 : 1,
     clickListener: onNoteClick,
   };

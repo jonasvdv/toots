@@ -78,14 +78,22 @@ async function ensureLoaded() {
   playBtn().classList.add('loading');
   try { await sc.go(); } finally { playBtn().classList.remove('loading'); }
 }
-function seekTo(p) { p = Math.min(1, Math.max(0, p)); if (sc && sc.isLoaded) { sc.seek(p); sc.percent = p; } else pending = p; setPos(p); }
+/* Seek in seconds, not percent: abcjs measures percent of the audio length (which runs past the last note) for the
+   sound but of the note timeline for the highlighting, so a percent seek lands the sound a few notes late. */
+function seekTo(p) {
+  p = Math.min(1, Math.max(0, p));
+  const t = sc && sc.timer;
+  if (sc && sc.isLoaded && t && t.lastMoment) { sc.seek(p * t.lastMoment / 1000, 'seconds'); sc.percent = p; }
+  else pending = p;
+  setPos(p);
+}
 const failed = (e) => errBox('Afspelen lukte niet: ' + (e && (e.message || e.status) || e));
 
 async function togglePlay() {
   if (!sc || sc.isLoading || playBtn().classList.contains('loading')) return;
   try {
     await ensureLoaded();
-    if (!sc.isStarted && pending) { sc.seek(pending); sc.percent = pending; pending = 0; }
+    if (!sc.isStarted && pending) { const p = pending; pending = 0; seekTo(p); }
     await sc.play();
     errBox('');
   } catch (e) { failed(e); }
@@ -99,13 +107,14 @@ async function playFrom(p) {
 /** abcjs's pause() leaves isStarted set; clear it so the next press plays. */
 export function stopAudio() { if (isPlaying()) { sc.pause(); sc.isStarted = false; syncButton(); } }
 
-/** abcjs click listener: play from the tapped note. */
+/** abcjs click listener: play from the tapped note. abcjs only gives notes their times once the sound is loaded,
+    so load first (still inside the tap), then read the time. */
 export function onNoteClick(abcElem) {
   if (!sc || !abcElem) return;
-  let ms = abcElem.currentTrackMilliseconds;
-  if (Array.isArray(ms)) ms = ms[0];
-  if (typeof ms !== 'number') return;
   ensureLoaded().then(() => {
+    let ms = abcElem.currentTrackMilliseconds;
+    if (Array.isArray(ms)) ms = ms[0];
+    if (typeof ms !== 'number') return;
     const intro = $('#metro').checked ? state.tune.millisecondsPerMeasure() : 0;
     const total = sc.timer && sc.timer.lastMoment; if (!total) return;
     playFrom((ms + intro) * 100 / sc.warp / total);
@@ -142,8 +151,10 @@ export function initPlayer() {
     savePrefs(); if (!sc) return;
     if (sc.isLoaded) {
       playBtn().classList.add('loading');
+      const at = curPct();
       try { await sc.setWarp(+$('#rate').value); } catch (e) { /* keeps the old tempo */ }
       playBtn().classList.remove('loading');
+      seekTo(at); // abcjs re-seeks by percent after a tempo change; put the sound back on the right note
       setPos(curPct()); syncButton();
     } else sc.warp = +$('#rate').value;
   });
