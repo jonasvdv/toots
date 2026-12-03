@@ -78,6 +78,19 @@ pre.sample{margin:0;background:var(--paper);color:#1d1b16;padding:14px;border-ra
 /* ---------- player ---------- */
 .tag{display:inline-block;background:var(--gold);color:#fff;padding:2px 12px;border-radius:3px;font-weight:600;font-size:14px;margin-bottom:10px}
 .sub{color:var(--muted);margin:0 0 18px}
+.meta{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 22px}
+.chip{display:flex;align-items:center;gap:12px;padding:8px 16px 8px 8px;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px #0000000d}
+.chip .ic{flex:none;width:42px;height:42px;border-radius:10px;display:grid;place-items:center;background:color-mix(in srgb,var(--gold) 14%,transparent);color:var(--gold-ink);font:700 22px/1 "Cormorant Garamond",Georgia,serif}
+.chip .ic svg{width:26px;height:26px;fill:currentColor;stroke:currentColor}
+.chip .k{display:block;font:600 10.5px/1.2 "Source Sans 3",sans-serif;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+.chip .v{display:flex;align-items:center;gap:4px;font:600 20px/1.15 "Cormorant Garamond",Georgia,serif;color:var(--ink);white-space:nowrap}
+.chip .v small{font:400 13px "Source Sans 3",sans-serif;color:var(--muted);margin-left:4px}
+.chip .v svg.nt{width:12px;height:20px;fill:currentColor;stroke:currentColor;margin-right:1px}
+.ts{display:grid;line-height:.78;font-size:21px;text-align:center}
+.ts.c{font-size:30px;line-height:1;position:relative}
+.ts.cut::after{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;width:2px;margin-left:-1px;background:currentColor}
+.acc{font-size:24px;letter-spacing:-.04em}
+@media(max-width:520px){.meta{gap:8px}.chip{padding:6px 12px 6px 6px;gap:9px;border-radius:12px}.chip .ic{width:34px;height:34px;font-size:18px}.ts{font-size:17px}.ts.c{font-size:24px}.chip .v{font-size:17px}.chip .v small{display:none}}
 .row{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-bottom:12px}
 .chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;cursor:pointer}.chk input{width:22px;height:22px;accent-color:var(--gold);margin:0}
 .lbl{display:inline-flex;align-items:center;gap:8px;font-weight:600}
@@ -203,7 +216,7 @@ g2 ^f2 e2 d2 | c2 B2 A2 G2 |]</pre>
 <!-- PLAYER -->
 <section id="player" class="band" hidden>
  <h1 id="title">Toots</h1>
- <p class="sub" id="meta"></p>
+ <div class="meta" id="meta"></div>
  <div class="row">
   <div class="transport" id="transport">
    <button class="tp-play" id="play" aria-label="Afspelen"><svg class="i-play" viewBox="0 0 20 20"><path d="M6 3.5v13l11-6.5z"/></svg><svg class="i-pause" viewBox="0 0 20 20"><rect x="4.5" y="3.5" width="4" height="13" rx="1"/><rect x="11.5" y="3.5" width="4" height="13" rx="1"/></svg><span class="spin"></span></button>
@@ -568,6 +581,54 @@ function setTabNote(x,c,svg){
   n.str=c.s;n.num=c.f;return;
  }
 }
+/* The line under the title: meter, tempo, key and style as small cards. */
+const chip=(ic,k,v)=>`<div class="chip"><span class="ic" aria-hidden="true">${ic}</span><span><span class="k">${k}</span><span class="v">${v}</span></span></div>`;
+function noteSvg(num,den){
+ const dotted=num===3,base=dotted?den/2:den,filled=base>=4,flags=base>=16?2:base===8?1:0;
+ let s=`<svg class="nt" viewBox="0 0 12 22" aria-hidden="true"><ellipse cx="4.6" cy="18" rx="3.9" ry="2.8" transform="rotate(-22 4.6 18)" ${filled?'stroke="none"':'fill="none" stroke-width="1.5"'}/>`;
+ if(base>=2)s+='<path d="M8.1 17.2V2" stroke-width="1.3" fill="none"/>';
+ for(let i=0;i<flags;i++)s+=`<path d="M8.1 ${2+i*4}c.4 3 3.6 4 3.2 8.5" stroke-width="1.3" fill="none"/>`;
+ if(dotted)s+='<circle cx="11" cy="17" r="1.2" stroke="none"/>';
+ return s+'</svg>';
+}
+const NL_NOTE=(l,a)=>a==='#'?l+'is':a==='b'?({E:'Es',A:'As'}[l]||l+'es'):l;
+const MODES={'':'groot',maj:'groot',ion:'groot',m:'klein',min:'klein',aeo:'klein',dor:'dorisch',phr:'frygisch',lyd:'lydisch',mix:'mixolydisch',loc:'locrisch'};
+const MAATNAAM={'2/2':'Alla breve','4/4':'Vierkwartsmaat','3/4':'Driekwartsmaat','2/4':'Tweekwartsmaat','6/8':'Zesachtstemaat','3/8':'Drieachtstemaat','9/8':'Negenachtstemaat','12/8':'Twaalfachtstemaat','5/4':'Vijfkwartsmaat'};
+function metaChips(abc,vo){
+ const out=[];
+ const M=head(abc,'M');
+ if(M){
+  let ic,frac=M;
+  if(M==='C'){ic='<span class="ts c">C</span>';frac='4/4'}
+  else if(M==='C|'){ic='<span class="ts c cut">C</span>';frac='2/2'}
+  else{const f=M.match(/^(\d+)\s*\/\s*(\d+)$/);ic=f?`<span class="ts"><span>${f[1]}</span><span>${f[2]}</span></span>`:esc(M)}
+  out.push(chip(ic,'Maat',esc(MAATNAAM[frac]||frac+'-maat')));
+ }
+ const Q=head(abc,'Q');
+ if(Q){
+  const q=Q.match(/(\d+)\s*\/\s*(\d+)\s*=\s*(\d+)/),bare=Q.match(/^\s*(\d+)\s*$/);
+  const metro='<svg viewBox="0 0 24 24"><path d="M9 3h6l4 18H5z" fill="none" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 15 16.5 6" fill="none" stroke-width="1.8" stroke-linecap="round"/><path d="M7 16h10" stroke-width="1.6"/></svg>';
+  const word=(Q.match(/"([^"]+)"/)||[])[1];
+  const val=q?`${noteSvg(+q[1],+q[2])}= ${q[3]}`:bare?`♩ = ${bare[1]}`:esc(Q);
+  out.push(chip(metro,'Tempo',val+(word?`<small>${esc(word)}</small>`:'')));
+ }
+ const K=head(abc,'K');
+ if(K){
+  const k=K.replace(/(clef|octave|transpose|middle|stafflines)=\S+/g,'').trim();
+  const m=k.match(/^([A-G])([#b]?)\s*([A-Za-z]*)/);
+  let name=esc(k||'C'),ic='<span class="acc">♮</span>',sub='geen voortekens';
+  if(m){const md=m[3].toLowerCase();name=NL_NOTE(m[1],m[2])+' '+(MODES[md.slice(0,md==='m'?1:3)]||esc(m[3]))}
+  try{const ks=vo&&vo.getKeySignature&&vo.getKeySignature();const a=(ks&&ks.accidentals)||[];
+   if(a.length){const sharp=a[0].acc==='sharp';ic=`<span class="acc">${a.length>1?a.length:''}${sharp?'♯':'♭'}</span>`;sub=a.length+' '+(sharp?(a.length>1?'kruisen':'kruis'):(a.length>1?'mollen':'mol'))}}catch(e){}
+  out.push(chip(ic,'Toonsoort',name+`<small>${sub}</small>`));
+ }
+ const R=head(abc,'R');
+ if(R){
+  const swing='<svg viewBox="0 0 24 24"><ellipse cx="6.5" cy="18" rx="3.3" ry="2.4" transform="rotate(-20 6.5 18)" stroke="none"/><ellipse cx="17" cy="16" rx="3.3" ry="2.4" transform="rotate(-20 17 16)" stroke="none"/><path d="M9.4 17.3V5.5L20 3.5v11.8" fill="none" stroke-width="1.6"/><path d="M9.4 5.5 20 3.5v2.6L9.4 8.1z" stroke="none"/></svg>';
+  out.push(chip(swing,'Stijl',esc(R)));
+ }
+ return out.join('');
+}
 function renderTune(keepPlaying){
  if(!hasLib||!cur)return;
  const abc=ed.value;
@@ -588,8 +649,7 @@ function renderTune(keepPlaying){
  const warns=(vo&&vo.warnings)||[];
  if(warns.length){const tmp=document.createElement('div');showWarn(warns.slice(0,4).map(h=>{tmp.innerHTML=h;return tmp.textContent}).join('\n'))}else hideWarn();
  const t=titleOf(abc);$('#title').textContent=t;document.title=t+' · Toots';
- const meta=[head(abc,'M')&&'maat '+head(abc,'M'),head(abc,'Q')&&'tempo '+head(abc,'Q'),head(abc,'K')&&'toonsoort '+head(abc,'K').replace(/clef=\S+/,'').trim(),head(abc,'R')].filter(Boolean);
- $('#meta').textContent=meta.join(' · ')||'—';
+ $('#meta').innerHTML=metaChips(abc,vo);
  lastW=w;setupAudio(!!keepPlaying);
 }
 function onClick(abcElem){
