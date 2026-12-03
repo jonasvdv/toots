@@ -1,0 +1,26 @@
+{
+  "name": "abc-oefenspeler",
+  "version": "1.0.0",
+  "description": "Practice player for ABC music notation: editor, abcjs score, sampled playback, library",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node --watch index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "optionalDependencies": {
+    "abcjs": "6.7.3"
+  },
+  "files": [
+    "index.js",
+    "index.html",
+    "soundfont/",
+    "examples/"
+  ],
+  "license": "MIT"
+}
