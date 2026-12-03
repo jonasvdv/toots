@@ -47,6 +47,11 @@ function createRouter(opts = {}) {
     res.sendFile(path.join(ROOT, 'index.html'));
   });
 
+  router.get('/favicon.svg', (req, res) => {
+    res.set('Cache-Control', 'public, max-age=86400');
+    res.sendFile(path.join(ROOT, 'favicon.svg'));
+  });
+
   // Samples are immutable; let browsers cache them.
   router.use('/soundfont', express.static(path.join(ROOT, 'soundfont'), {
     maxAge, immutable: true, fallthrough: false, index: false,

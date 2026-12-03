@@ -19,6 +19,7 @@
   "files": [
     "index.js",
     "index.html",
+    "favicon.svg",
     "soundfont/",
     "examples/"
   ],
