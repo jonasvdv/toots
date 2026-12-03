@@ -2,10 +2,10 @@
   "name": "toots",
   "version": "1.0.0",
   "description": "Practice player for ABC music notation: editor, abcjs score, sampled playback, library",
-  "main": "index.js",
+  "main": "server/index.js",
   "scripts": {
-    "start": "node index.js",
-    "dev": "node --watch index.js",
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
     "test": "node --test"
   },
   "engines": {
@@ -15,14 +15,8 @@
     "express": "^4.21.2"
   },
   "files": [
-    "index.js",
-    "api.js",
-    "store.js",
-    "index.html",
-    "favicon.svg",
-    "soundfont/",
-    "vendor/",
-    "examples/"
+    "server/",
+    "client/"
   ],
   "license": "MIT"
 }

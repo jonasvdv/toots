@@ -2,19 +2,21 @@
 /**
  * Toots — ABC practice player, static server.
  *
- * Run standalone:   node index.js            (PORT and HOST env vars, default 3000 / 0.0.0.0)
+ * Run standalone:   npm start  (node server/index.js)            (PORT and HOST env vars, default 3000 / 0.0.0.0)
  * Mount elsewhere:  const { createRouter } = require('toots');
  *                   app.use('/toots', createRouter());
  *
- * Pieces are stored in SQLite (data/toots.db, or TOOTS_DB) and served under /api; see api.js.
+ * Pieces are stored in SQLite (data/toots.db, or TOOTS_DB) and served under /api; see server/api/.
+ * The browser side (page, samples, abcjs, examples) lives in client/.
  */
 const path = require('path');
 const express = require('express');
-const { openStore } = require('./store');
+const { openStore } = require('./db/store');
 const { createApiRouter, unavailableApi } = require('./api');
 
-const ROOT = __dirname;
-const DEFAULT_DB = process.env.TOOTS_DB || path.join(ROOT, 'data', 'toots.db');
+const PROJECT = path.join(__dirname, '..');
+const CLIENT = path.join(PROJECT, 'client');
+const DEFAULT_DB = process.env.TOOTS_DB || path.join(PROJECT, 'data', 'toots.db');
 
 /**
  * Express router that serves the app, its samples and the example .abc files.
@@ -51,20 +53,20 @@ function createRouter(opts = {}) {
 
   router.get(['/', '/index.html'], (req, res) => {
     res.set('Cache-Control', 'no-cache');
-    res.sendFile(path.join(ROOT, 'index.html'));
+    res.sendFile(path.join(CLIENT, 'index.html'));
   });
 
   router.get('/favicon.svg', (req, res) => {
     res.set('Cache-Control', 'public, max-age=86400');
-    res.sendFile(path.join(ROOT, 'favicon.svg'));
+    res.sendFile(path.join(CLIENT, 'favicon.svg'));
   });
 
   // Samples are immutable; let browsers cache them.
-  router.use('/soundfont', express.static(path.join(ROOT, 'soundfont'), {
+  router.use('/soundfont', express.static(path.join(CLIENT, 'soundfont'), {
     maxAge, immutable: true, fallthrough: false, index: false,
   }));
 
-  router.use('/examples', express.static(path.join(ROOT, 'examples'), {
+  router.use('/examples', express.static(path.join(CLIENT, 'examples'), {
     index: false,
     setHeaders: (res, file) => {
       if (file.endsWith('.abc')) res.type('text/vnd.abc; charset=utf-8');
@@ -72,7 +74,7 @@ function createRouter(opts = {}) {
   }));
 
   // Bundled abcjs build; the page falls back to it when the CDN is unreachable.
-  router.use('/vendor', express.static(path.join(ROOT, 'vendor'), { maxAge, index: false }));
+  router.use('/vendor', express.static(path.join(CLIENT, 'vendor'), { maxAge, index: false }));
 
   router.get('/healthz', (req, res) => res.json({ ok: true }));
 

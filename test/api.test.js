@@ -2,7 +2,7 @@
 // Run with: npm test   (uses an in-memory database)
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createApp } = require('..');
+const { createApp } = require('../server');
 
 const ABC = 'X:1\nT:Toonladder\nM:4/4\nL:1/8\nQ:1/4=90\nK:G clef=treble-8\nG2 A2 B2 c2 |]';
 

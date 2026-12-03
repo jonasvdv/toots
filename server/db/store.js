@@ -2,6 +2,7 @@
 /**
  * Toots — piece storage in SQLite, using Node's built-in node:sqlite (Node 22.13+).
  *
+ *   const { openStore } = require('./db/store');
  *   const store = openStore('data/toots.db');   // or ':memory:'
  *   store.put('abc123', { abc: 'X:1\nT:…', inst: 26, swing: true });
  */

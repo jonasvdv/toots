@@ -13,24 +13,24 @@ Practice player for sheet music written in [ABC notation](https://abcnotation.co
 - Sounds: jazz guitar, clean electric guitar, nylon guitar, steel-string guitar, piano (`%%MIDI program` in the ABC overrides)
 - Optional guitar tablature
 - Import `.abc` files (several tunes per file supported), copy, download
-- Library storage: a SQLite database when served by `node index.js` (see [API](#api)), your Claude account when run as a Claude artifact, otherwise the browser (localStorage)
+- Library storage: a SQLite database when served by `npm start` (see [API](#api)), your Claude account when run as a Claude artifact, otherwise the browser (localStorage)
 
 ## Run locally
-The page loads its samples over HTTP, so serve it instead of opening `index.html` from disk.
+The page loads its samples over HTTP, so serve it instead of opening `client/index.html` from disk.
 
 ```sh
 npm install        # express
 npm start          # http://localhost:3000  (PORT / HOST env vars to change)
 ```
 
-`npm run dev` restarts on file changes, `npm test` runs the API tests. Needs Node 22.13 or newer (for the built-in `node:sqlite`). Without Node, `python3 -m http.server 8000` also works.
+`npm run dev` restarts on file changes, `npm test` runs the API tests. Needs Node 22.13 or newer (for the built-in `node:sqlite`). Without Node, `python3 -m http.server 8000 -d client` also works (pieces then stay in the browser).
 
-abcjs is loaded from cdnjs; when that is unreachable the page falls back to the bundled copy in `vendor/`, so Toots also works offline.
+abcjs is loaded from cdnjs; when that is unreachable the page falls back to the bundled copy in `client/vendor/`, so Toots also works offline.
 
 ### Mount in an existing Express app
 ```js
 const express = require('express');
-const { createRouter } = require('toots'); // or require('./toots')
+const { createRouter } = require('toots'); // or require('./toots/server')
 
 const app = express();
 app.use('/toots', createRouter());   // served at /toots/
@@ -59,7 +59,7 @@ Pieces live in SQLite (`data/toots.db`, git-ignored). The page uses the API auto
 Errors come back as JSON, `{ "error": "..." }`, with status 400 (bad input), 404 or 503 (no database).
 
 ```sh
-curl -X POST localhost:3000/api/pieces -H 'Content-Type: text/vnd.abc' --data-binary @examples/jazz.abc
+curl -X POST localhost:3000/api/pieces -H 'Content-Type: text/vnd.abc' --data-binary @client/examples/jazz.abc
 curl localhost:3000/api/pieces
 ```
 
@@ -67,29 +67,33 @@ There is no login: anyone who can reach the server can read and change the libra
 
 ## Layout
 ```
-index.html                 the whole app (HTML, CSS, JS)
-index.js                   Express server / router
-api.js                     /api routes
-store.js                   SQLite storage (node:sqlite)
-test/api.test.js           API tests (npm test)
-favicon.svg                app icon
-soundfont/<instrument>-mp3/<Note>.mp3   samples in the layout abcjs expects (flats, C4 = MIDI 60)
-vendor/abcjs-basic-min.js  abcjs 6.7.3, used when the CDN is unreachable
-examples/*.abc             the built-in example pieces
+client/                        everything the browser loads
+  index.html                   the whole app (HTML, CSS, JS)
+  favicon.svg                  app icon
+  soundfont/<instrument>-mp3/  samples in the layout abcjs expects (<Note>.mp3, flats, C4 = MIDI 60)
+  vendor/abcjs-basic-min.js    abcjs 6.7.3, used when the CDN is unreachable
+  examples/*.abc               the built-in example pieces
+server/
+  index.js                     Express app and router: serves client/, mounts /api (npm start)
+  api/index.js                 /api: body parsing, JSON errors, mounts the resource routers
+  api/pieces.js                /api/pieces routes
+  db/store.js                  SQLite storage (node:sqlite)
+test/api.test.js               API tests (npm test)
+data/toots.db                  the library (created on first start, git-ignored)
 ```
 
 In the browser console, `toots.controller` is the active abcjs `SynthController` and `toots.tune` the rendered tune, handy for debugging.
 
 ## Samples
-The samples are the FluidR3_GM set from [paulrosen/midi-js-soundfonts](https://github.com/paulrosen/midi-js-soundfonts), the set abcjs uses by default. To add an instrument, copy its `FluidR3_GM/<name>-mp3` folder into `soundfont/` and add its General MIDI program number to the *Klank* menu in `index.html`:
+The samples are the FluidR3_GM set from [paulrosen/midi-js-soundfonts](https://github.com/paulrosen/midi-js-soundfonts), the set abcjs uses by default. To add an instrument, copy its `FluidR3_GM/<name>-mp3` folder into `client/soundfont/` and add its General MIDI program number to the *Klank* menu in `client/index.html`:
 
 ```sh
 git clone --depth 1 --filter=blob:none --sparse https://github.com/paulrosen/midi-js-soundfonts
 cd midi-js-soundfonts && git sparse-checkout set FluidR3_GM/violin-mp3
-cp -r FluidR3_GM/violin-mp3 ../toots/soundfont/
+cp -r FluidR3_GM/violin-mp3 ../toots/client/soundfont/
 ```
 
 ## License
 - Code: MIT.
-- Samples in `soundfont/`: FluidR3_GM by Frank Wen, Creative Commons Attribution 3.0, pre-rendered by Benjamin Gleitzman and Paul Rosen (see `soundfont/LICENSE-soundfonts.txt`).
-- abcjs: MIT, by Paul Rosen and contributors (see `vendor/LICENSE-abcjs.md`).
+- Samples in `client/soundfont/`: FluidR3_GM by Frank Wen, Creative Commons Attribution 3.0, pre-rendered by Benjamin Gleitzman and Paul Rosen (see `client/soundfont/LICENSE-soundfonts.txt`).
+- abcjs: MIT, by Paul Rosen and contributors (see `client/vendor/LICENSE-abcjs.md`).
