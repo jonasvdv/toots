@@ -7,21 +7,9 @@
  *                   app.use('/toots', createRouter());
  */
 const path = require('path');
-const fs = require('fs');
 const express = require('express');
 
 const ROOT = __dirname;
-
-/** Find the abcjs build in node_modules (optional dependency) so the app also works offline. */
-function findAbcjs() {
-  try {
-    const pkg = require.resolve('abcjs/package.json', { paths: [ROOT] });
-    const file = path.join(path.dirname(pkg), 'dist', 'abcjs-basic-min.js');
-    return fs.existsSync(file) ? file : null;
-  } catch (e) {
-    return null;
-  }
-}
 
 /**
  * Express router that serves the app, its samples and the example .abc files.
@@ -64,15 +52,10 @@ function createRouter(opts = {}) {
     },
   }));
 
-  // Local copy of abcjs (npm i abcjs); the page falls back to it when the CDN is unreachable.
-  const abcjs = findAbcjs();
-  router.get('/vendor/abcjs-basic-min.js', (req, res) => {
-    if (!abcjs) return res.status(404).type('text/plain').send('abcjs is not installed: run npm install abcjs');
-    res.set('Cache-Control', 'public, max-age=604800');
-    res.sendFile(abcjs);
-  });
+  // Bundled abcjs build; the page falls back to it when the CDN is unreachable.
+  router.use('/vendor', express.static(path.join(ROOT, 'vendor'), { maxAge, index: false }));
 
-  router.get('/healthz', (req, res) => res.json({ ok: true, abcjs: Boolean(abcjs) }));
+  router.get('/healthz', (req, res) => res.json({ ok: true }));
 
   return router;
 }
@@ -94,7 +77,6 @@ if (require.main === module) {
   const server = createApp().listen(port, host, () => {
     const shown = host === '0.0.0.0' ? 'localhost' : host;
     console.log(`Toots draait op http://${shown}:${port}/`);
-    if (!findAbcjs()) console.log('Tip: npm install abcjs om ook zonder internet te werken.');
   });
   const stop = () => server.close(() => process.exit(0));
   process.on('SIGINT', stop);

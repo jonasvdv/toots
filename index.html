@@ -48,7 +48,6 @@ button:disabled{opacity:.45;cursor:default}
 .list li .del{flex:none;border:0;min-height:40px;padding:0 10px;color:var(--muted);font-size:12.5px;font-weight:600;opacity:0}
 .list li:hover .del,.list li .del:focus-visible,.list li .del[data-armed]{opacity:1}
 @media(hover:none){.list li .del{opacity:1}}
-.pill{display:inline-block;font:600 10.5px "Source Sans 3",sans-serif;border:1px solid var(--gold);color:var(--gold-ink);border-radius:10px;padding:0 6px;margin-left:6px;vertical-align:3px}
 .store{font-size:12.5px;color:var(--muted);padding:10px 20px 16px;border-top:1px solid var(--line);margin:0}
 .file input{position:absolute;opacity:0;width:1px;height:1px}
 .topbar{display:none}
@@ -82,22 +81,25 @@ pre.sample{margin:0;background:var(--paper);color:#1d1b16;padding:14px;border-ra
 .row{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin-bottom:12px}
 .chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;cursor:pointer}.chk input{width:22px;height:22px;accent-color:var(--gold);margin:0}
 .lbl{display:inline-flex;align-items:center;gap:8px;font-weight:600}
-#audio{width:min(100%,560px)}
-.abcjs-css-warning{display:none}
-.abcjs-inline-audio{display:flex;align-items:center;gap:6px;height:48px;padding:0 10px;background:var(--paper);color:#1d1b16;border-radius:24px;box-shadow:0 1px 2px #0002}
-.abcjs-inline-audio .abcjs-btn{width:40px;height:40px;flex:none;display:grid;place-items:center;border:0;background:transparent;color:#1d1b16;padding:0;min-height:0;border-radius:50%}
-.abcjs-inline-audio .abcjs-btn svg{width:22px;height:22px;fill:currentColor}
-.abcjs-inline-audio .abcjs-midi-start{background:var(--gold);color:#fff}
-.abcjs-inline-audio .abcjs-midi-start .abcjs-pause-svg,.abcjs-inline-audio .abcjs-midi-start .abcjs-loading-svg{display:none}
-.abcjs-inline-audio .abcjs-midi-start.abcjs-pushed .abcjs-play-svg{display:none}
-.abcjs-inline-audio .abcjs-midi-start.abcjs-pushed .abcjs-pause-svg{display:inline}
-.abcjs-inline-audio .abcjs-midi-start.abcjs-loading .abcjs-play-svg,.abcjs-inline-audio .abcjs-midi-start.abcjs-loading .abcjs-pause-svg{display:none}
-.abcjs-inline-audio .abcjs-midi-start.abcjs-loading .abcjs-loading-svg{display:inline;animation:spin 1s linear infinite}
+.transport{display:flex;align-items:center;gap:10px;width:min(100%,640px);height:60px;padding:0 16px 0 8px;background:var(--paper);color:#1d1b16;border-radius:30px;box-shadow:0 1px 2px #0002,0 8px 24px -16px #0006}
+.tp-play{width:46px;height:46px;min-height:0;padding:0;border:0;border-radius:50%;background:var(--gold);color:#fff;justify-content:center;flex:none;position:relative}
+.tp-play svg{width:20px;height:20px;fill:currentColor}
+.tp-play .i-pause,.tp-play .spin{display:none}
+.tp-play.playing .i-play{display:none}.tp-play.playing .i-pause{display:block}
+.tp-play.loading .i-play,.tp-play.loading .i-pause{display:none}.tp-play.loading .spin{display:block}
+.spin{width:20px;height:20px;border:2.5px solid #fff6;border-top-color:#fff;border-radius:50%;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
-.abcjs-inline-audio .abcjs-midi-loop,.abcjs-inline-audio .abcjs-tempo-wrapper{display:none}
-.abcjs-inline-audio .abcjs-midi-progress-background{flex:1;height:8px;background:#e6dfcf;border-radius:4px;position:relative;cursor:pointer;margin:0 8px}
-.abcjs-inline-audio .abcjs-midi-progress-indicator{position:absolute;top:-4px;width:4px;height:16px;background:var(--gold);border-radius:2px;margin-left:-2px}
-.abcjs-inline-audio .abcjs-midi-clock{font:600 14px "Source Sans 3",sans-serif;font-variant-numeric:tabular-nums;min-width:4.2ch;text-align:right;color:#6b6556}
+.tp-btn{width:38px;height:38px;min-height:0;padding:0;border:0;border-radius:50%;justify-content:center;color:#4d483c;flex:none}
+.tp-btn:hover{background:#f1ecdf}
+.tp-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tp-time{font:600 13.5px "Source Sans 3",sans-serif;font-variant-numeric:tabular-nums;color:#6b6556;min-width:3.6ch;text-align:center;flex:none}
+.tp-track{position:relative;flex:1;height:28px;cursor:pointer;touch-action:none}
+.tp-track::before{content:"";position:absolute;left:0;right:0;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:#e9e2d2}
+.tp-fill{position:absolute;left:0;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:var(--gold);width:0}
+.tp-knob{position:absolute;top:50%;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#fffefa;border:3px solid var(--gold);box-shadow:0 1px 3px #0003;left:0;transition:transform .12s}
+.tp-track:hover .tp-knob,.tp-track.drag .tp-knob,.tp-track:focus-visible .tp-knob{transform:scale(1.2)}
+.tp-track:focus-visible{outline:none}.tp-track:focus-visible::before{box-shadow:0 0 0 2px var(--gold)}
+@media(max-width:440px){.transport{padding:0 10px 0 6px;gap:6px}.tp-btn{display:none}}
 .sheet{background:var(--paper);color:#1d1b16;border-radius:8px;box-shadow:0 1px 2px #0002,0 12px 32px #0001;padding:clamp(10px,2.5vw,32px);min-height:220px}
 #paper svg{display:block;max-width:100%;height:auto}
 #paper .abcjs-highlight{fill:#a0761f}
@@ -164,7 +166,7 @@ textarea{width:100%;min-height:300px;resize:vertical;font:14px/1.5 ui-monospace,
   <div class="step"><h3>Kies of schrijf een stuk</h3><p>Open een stuk uit de bibliotheek, importeer een <code>.abc</code>-bestand of begin een nieuw stuk en typ de notatie zelf.</p></div>
   <div class="step"><h3>Luister en lees mee</h3><p>Druk op afspelen. De noot die klinkt, kleurt goud. Tik op een noot om daar verder te gaan.</p></div>
   <div class="step"><h3>Oefen in je eigen tempo</h3><p>Zet de metronoom aan, laat het stuk herhalen, speel op 50 of 75 % en kies swing voor jazz.</p></div>
-  <div class="step"><h3>Bewaar wat je oefent</h3><p>Opslaan zet het stuk in je bibliotheek. Pas je een voorbeeld aan, dan maakt Toots een eigen kopie.</p></div>
+  <div class="step"><h3>Bewaar wat je oefent</h3><p>Opslaan zet het stuk in je bibliotheek. Pas je een meegeleverd stuk aan, dan bewaart Toots een eigen kopie.</p></div>
  </div>
 
  <div class="cheat">
@@ -200,10 +202,17 @@ g2 ^f2 e2 d2 | c2 B2 A2 G2 |]</pre>
 
 <!-- PLAYER -->
 <section id="player" class="band" hidden>
- <span class="tag" id="ptag">Stuk</span>
  <h1 id="title">Toots</h1>
  <p class="sub" id="meta"></p>
- <div class="row"><div id="audio"></div></div>
+ <div class="row">
+  <div class="transport" id="transport">
+   <button class="tp-play" id="play" aria-label="Afspelen"><svg class="i-play" viewBox="0 0 20 20"><path d="M6 3.5v13l11-6.5z"/></svg><svg class="i-pause" viewBox="0 0 20 20"><rect x="4.5" y="3.5" width="4" height="13" rx="1"/><rect x="11.5" y="3.5" width="4" height="13" rx="1"/></svg><span class="spin"></span></button>
+   <button class="tp-btn" id="restart" aria-label="Terug naar het begin"><svg viewBox="0 0 20 20"><path d="M4 4v12M16 4.5 8 10l8 5.5z"/></svg></button>
+   <span class="tp-time" id="tcur">0:00</span>
+   <div class="tp-track" id="track" role="slider" tabindex="0" aria-label="Positie in het stuk" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="tp-fill" id="fill"></div><div class="tp-knob" id="knob"></div></div>
+   <span class="tp-time" id="ttot">–:––</span>
+  </div>
+ </div>
  <div class="row opts">
   <label class="chk"><input type="checkbox" id="metro"> Metronoom</label>
   <label class="chk"><input type="checkbox" id="loop"> Herhaal</label>
@@ -211,7 +220,7 @@ g2 ^f2 e2 d2 | c2 B2 A2 G2 |]</pre>
   <label class="lbl" for="rate">Tempo <select id="rate"><option value="50">50%</option><option value="60">60%</option><option value="75">75%</option><option value="90">90%</option><option value="100" selected>100%</option><option value="110">110%</option><option value="125">125%</option></select></label>
  </div>
  <div class="row opts">
-  <label class="lbl" for="inst">Klank <select id="inst"><option value="26">Jazzgitaar</option><option value="24">Nylongitaar</option><option value="0">Piano</option></select></label>
+  <label class="lbl" for="inst">Klank <select id="inst"><option value="26">Jazzgitaar</option><option value="27">Elektrische gitaar (clean)</option><option value="24">Nylongitaar</option><option value="25">Staalsnarige gitaar</option><option value="0">Piano</option></select></label>
   <label class="chk"><input type="checkbox" id="tab"> Gitaartab</label>
  </div>
  <div class="sheet"><div id="paper" aria-label="Partituur"></div></div>
@@ -291,7 +300,7 @@ function show(view){
  const home=view!=='speel'||!cur;
  $('#home').hidden=!home;$('#player').hidden=home;
  $('#navhome').toggleAttribute('aria-current',home);if(home)$('#navhome').setAttribute('aria-current','page');
- if(home){pauseAudio();startHero()}else{stopHero();requestAnimationFrame(()=>{if(Math.abs($('#paper').clientWidth-lastW)>40)renderTune()})}
+ if(home){stopAudio();startHero()}else{stopHero();requestAnimationFrame(()=>{if(Math.abs($('#paper').clientWidth-lastW)>40)renderTune()})}
  renderList();scrollTo(0,0);
 }
 function go(view){if(location.hash!=='#'+view)location.hash=view;else show(view)}
@@ -311,7 +320,7 @@ function renderList(){
  allPieces().forEach(p=>{
   const li=document.createElement('li');if(onPlayer&&cur&&p.id===cur.id)li.className='on';
   const b=document.createElement('button');const meta=[head(p.abc,'M')&&'maat '+head(p.abc,'M'),head(p.abc,'Q')&&head(p.abc,'Q')].filter(Boolean).join(' · ');
-  b.innerHTML=`<b>${esc(titleOf(p.abc))}${p.example?'<span class="pill">voorbeeld</span>':''}</b><small>${esc(meta)}</small>`;
+  b.innerHTML=`<b>${esc(titleOf(p.abc))}</b><small>${esc(meta)}</small>`;
   if(onPlayer&&cur&&p.id===cur.id)b.setAttribute('aria-current','true');
   b.onclick=()=>{if(dirty&&cur&&cur.id!==p.id&&!confirmLeave())return;open(p);drawer(false)};li.appendChild(b);
   if(!p.example){const d=document.createElement('button');d.className='del';d.textContent='Verwijder';d.setAttribute('aria-label','Verwijder '+titleOf(p.abc));d.onclick=()=>askDelete(p,d);li.appendChild(d)}
@@ -360,7 +369,6 @@ async function remove(p){mine=mine.filter(x=>x.id!==p.id);cacheLocal();if(db&&ui
 /* ---------- editor ---------- */
 function open(p){
  cur={...p};ed.value=p.abc;$('#inst').value=String(p.inst??26);$('#swing').checked=!!p.swing;
- $('#ptag').textContent=p.example?'Voorbeeld':p.fresh?'Nieuw stuk':'Mijn stuk';
  setDirty(!!p.fresh);hideWarn();savePrefs();
  if(location.hash!=='#speel'){location.hash='speel'}else show('speel');
  renderTune();
@@ -368,13 +376,13 @@ function open(p){
 function setDirty(v){dirty=v;$('#dirty').hidden=!v}
 let tmr=0;
 ed.addEventListener('input',()=>{setDirty(true);clearTimeout(tmr);tmr=setTimeout(renderTune,450)});
-['inst','swing'].forEach(id=>$('#'+id).addEventListener('change',()=>{if(cur){cur.inst=+$('#inst').value;cur.swing=$('#swing').checked;setDirty(true)}loadAudio()}));
+['inst','swing'].forEach(id=>$('#'+id).addEventListener('change',()=>{if(cur){cur.inst=+$('#inst').value;cur.swing=$('#swing').checked;setDirty(true)}setupAudio(true)}));
 $('#save').onclick=async()=>{
  const abc=ed.value.trim();if(!abc){showWarn('Er staat nog geen ABC-notatie in de editor.');return}
  let p;
  if(!cur||cur.example){p={id:newId(),abc,inst:+$('#inst').value,swing:$('#swing').checked,updated:Date.now()};mine.push(p)}
  else{p=mine.find(x=>x.id===cur.id);if(!p){p={id:cur.id};mine.push(p)}Object.assign(p,{abc,inst:+$('#inst').value,swing:$('#swing').checked,updated:Date.now()})}
- cur={...p};$('#ptag').textContent='Mijn stuk';setDirty(false);renderList();savePrefs();storeMsg('Opgeslagen.');await persist(p);
+ cur={...p};setDirty(false);renderList();savePrefs();storeMsg('Opgeslagen.');await persist(p);
 };
 const newPiece=()=>{if(dirty&&!confirmLeave())return;drawer(false);open({id:newId(),abc:NEW_ABC,inst:26,swing:false,fresh:true});ed.focus()};
 $('#new').onclick=newPiece;$('#ctaNew').onclick=newPiece;
@@ -398,10 +406,19 @@ function hideWarn(){$('#warn').hidden=true}
 
 /* ---------- score + audio ---------- */
 const hasLib=typeof ABCJS!=='undefined';
-if(!hasLib){$('#err').hidden=false;$('#err').textContent='De muziekbibliotheek (abcjs) kon niet laden. Controleer je verbinding en herlaad de pagina.'}
-let synthControl=null,lastEls=[],lastW=0;
+const audioOK=hasLib&&ABCJS.synth.supportsAudio();
+const errBox=t=>{const e=$('#err');if(t){e.textContent=t;e.hidden=false}else e.hidden=true};
+if(!hasLib)errBox('De muziekbibliotheek (abcjs) kon niet laden. Controleer je verbinding en herlaad de pagina.');
+else if(!audioOK)errBox('Deze browser kan geen geluid afspelen.');
+let sc=null,lastEls=[],lastW=0,pending=0,raf=0;
+const playBtn=$('#play'),track=$('#track'),fill=$('#fill'),knob=$('#knob');
+
 const cursorControl={
- onStart(){clearHi()},onFinished(){clearHi()},onBeat(){},
+ beatSubdivisions:4,
+ extraMeasuresAtBeginning:0,
+ onStart(){clearHi()},
+ onFinished(){clearHi();setPos(0);syncButton()},
+ onBeat(){},
  onEvent(ev){
   if(ev.measureStart&&ev.left===null)return;
   clearHi();
@@ -410,11 +427,82 @@ const cursorControl={
  }
 };
 function clearHi(){lastEls.forEach(el=>el.classList.remove('abcjs-highlight'));lastEls=[]}
-if(hasLib&&ABCJS.synth.supportsAudio()){
- synthControl=new ABCJS.synth.SynthController();
- synthControl.load('#audio',cursorControl,{displayLoop:true,displayRestart:true,displayPlay:true,displayProgress:true,displayWarp:true});
-}else if(hasLib){$('#audio').textContent='Deze browser kan geen geluid afspelen.'}
-function pauseAudio(){const b=document.querySelector('#audio .abcjs-midi-start.abcjs-pushed');if(b)b.click()}
+
+/* Swing for every meter (abcjs only swings x/4 and x/8): delay off-beat eighths. Times are in whole notes. */
+function swingNotes(tracks){
+ let den=4;try{den=visualObj.getMeterFraction().den}catch(e){}
+ const beat=den===8?.125:.25,half=beat/2,shift=half*(66/50-1);
+ let pickup=0;try{pickup=$('#metro').checked?0:(visualObj.getPickupLength()||0)}catch(e){}
+ const eq=(a,b)=>Math.abs(a-b)<1e-6;
+ tracks.forEach(tr=>{for(let i=0;i<tr.length;i++){const ev=tr[i],rel=ev.start-pickup;
+  const m=((rel%beat)+beat)%beat;
+  if(eq(m,half)&&(i===0||tr[i-1].start<=ev.start-half+1e-6)&&(i===tr.length-1||tr[i+1].start>=ev.start+half-1e-6)){
+   const old=ev.start;ev.start+=shift;if(i>0&&eq(tr[i-1].end,old))tr[i-1].end=ev.start}}});
+}
+function audioParams(){
+ const p={soundFontUrl:SF,program:+$('#inst').value,soundFontVolumeMultiplier:2.5};
+ if($('#swing').checked)p.sequenceCallback=swingNotes;
+ if($('#metro').checked){p.drum=drumFor();p.drumBars=1;p.drumIntro=1}
+ return p;
+}
+function drumFor(){
+ let num=4,den=4;try{const m=visualObj.getMeterFraction();num=m.num;den=m.den}catch(e){}
+ let beats=num;if(den===8&&num%3===0&&num>3)beats=num/3;
+ return 'd'.repeat(beats)+' '+[76,...Array(beats-1).fill(77)].join(' ')+' '+[110,...Array(beats-1).fill(80)].join(' ');
+}
+/* A fresh controller per tune/setting: abcjs keeps its loaded buffers otherwise and would replay the old tune. */
+function setupAudio(resume){
+ if(!audioOK||!visualObj)return;
+ const was=resume&&sc&&sc.isStarted?curPct():null;
+ if(sc){try{sc.destroy()}catch(e){}}
+ clearHi();
+ sc=new ABCJS.synth.SynthController();
+ sc.cursorControl=cursorControl;
+ cursorControl.extraMeasuresAtBeginning=$('#metro').checked?1:0;
+ sc.warp=+$('#rate').value;
+ sc.setTune(visualObj,false,audioParams()).then(()=>{sc.isLooping=$('#loop').checked});
+ pending=0;setPos(0);$('#ttot').textContent='–:––';syncButton();
+ if(was!==null)playFrom(was);
+}
+const fmt=sec=>{sec=Math.max(0,Math.round(sec));return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')};
+function curPct(){const t=sc&&sc.timer;return t&&t.lastMoment?Math.min(1,Math.max(0,t.currentTime/t.lastMoment)):pending}
+function setPos(p){p=Math.min(1,Math.max(0,p||0));fill.style.width=p*100+'%';knob.style.left=p*100+'%';track.setAttribute('aria-valuenow',Math.round(p*100));
+ const t=sc&&sc.timer;if(t&&t.lastMoment){$('#tcur').textContent=fmt(p*t.lastMoment/1000);$('#ttot').textContent=fmt(t.lastMoment/1000)}else $('#tcur').textContent='0:00'}
+function syncButton(){const on=!!(sc&&sc.isStarted);playBtn.classList.toggle('playing',on);playBtn.setAttribute('aria-label',on?'Pauzeren':'Afspelen');
+ cancelAnimationFrame(raf);if(on){const step=()=>{if(!sc||!sc.isStarted)return;setPos(curPct());raf=requestAnimationFrame(step)};step()}}
+async function ensureLoaded(){
+ if(sc.isLoaded)return;
+ playBtn.classList.add('loading');
+ try{await sc.go()}finally{playBtn.classList.remove('loading')}
+}
+function seekTo(p){p=Math.min(1,Math.max(0,p));if(sc&&sc.isLoaded){sc.seek(p);sc.percent=p}else pending=p;setPos(p)}
+async function togglePlay(){
+ if(!sc||sc.isLoading||playBtn.classList.contains('loading'))return;
+ try{
+  await ensureLoaded();
+  if(!sc.isStarted&&pending){sc.seek(pending);sc.percent=pending;pending=0}
+  await sc.play();
+  errBox('');
+ }catch(e){errBox('Afspelen lukte niet: '+(e&&(e.message||e.status)||e))}
+ syncButton();
+}
+async function playFrom(p){
+ if(!sc)return;
+ try{await ensureLoaded();seekTo(p);if(!sc.isStarted)await sc.play();errBox('')}catch(e){errBox('Afspelen lukte niet: '+(e&&(e.message||e.status)||e))}
+ syncButton();
+}
+function stopAudio(){if(sc&&sc.isStarted){sc.pause();sc.isStarted=false;syncButton()}}
+playBtn.onclick=togglePlay;
+$('#restart').onclick=()=>{seekTo(0);clearHi()};
+// progress bar: click, drag and keys
+let dragging=false;
+const pctAt=e=>{const r=track.getBoundingClientRect();return(e.clientX-r.left)/r.width};
+track.addEventListener('pointerdown',e=>{dragging=true;track.classList.add('drag');track.setPointerCapture(e.pointerId);setPos(pctAt(e))});
+track.addEventListener('pointermove',e=>{if(dragging)setPos(pctAt(e))});
+track.addEventListener('pointerup',e=>{if(!dragging)return;dragging=false;track.classList.remove('drag');seekTo(pctAt(e))});
+track.addEventListener('pointercancel',()=>{dragging=false;track.classList.remove('drag')});
+track.addEventListener('keydown',e=>{const d={ArrowRight:.05,ArrowUp:.05,ArrowLeft:-.05,ArrowDown:-.05}[e.key];if(d===undefined)return;e.preventDefault();seekTo(curPct()+d)});
+addEventListener('keydown',e=>{if(e.code!=='Space'||$('#player').hidden||e.target.closest('textarea,input,select,button,[role=slider]'))return;e.preventDefault();togglePlay()});
 
 function renderTune(){
  if(!hasLib||!cur)return;
@@ -431,40 +519,28 @@ function renderTune(){
  const t=titleOf(abc);$('#title').textContent=t;document.title=t+' · Toots';
  const meta=[head(abc,'M')&&'maat '+head(abc,'M'),head(abc,'Q')&&'tempo '+head(abc,'Q'),head(abc,'K')&&'toonsoort '+head(abc,'K').replace(/clef=\S+/,'').trim(),head(abc,'R')].filter(Boolean);
  $('#meta').textContent=meta.join(' · ')||'—';
- lastW=w;loadAudio();
+ lastW=w;setupAudio(false);
 }
-function drumFor(){
- let num=4,den=4;try{const m=visualObj.getMeterFraction();num=m.num;den=m.den}catch(e){}
- let beats=num;if(den===8&&num%3===0&&num>3)beats=num/3;
- return 'd'.repeat(beats)+' '+[76,...Array(beats-1).fill(77)].join(' ')+' '+[100,...Array(beats-1).fill(70)].join(' ');
-}
-async function loadAudio(){
- if(!synthControl||!visualObj)return;
- clearHi();
- const options={program:+$('#inst').value,soundFontVolumeMultiplier:1};
- if($('#swing').checked)options.swing=66;
- if($('#metro').checked){options.drum=drumFor();options.drumBars=1;options.drumIntro=1}
- try{
-  await synthControl.setTune(visualObj,false,{soundFontUrl:SF,options});
-  applyRate();applyLoop();$('#err').hidden=true;
- }catch(e){$('#err').hidden=false;$('#err').textContent='Klank kon niet worden voorbereid: '+(e&&e.message||e)}
-}
-function applyRate(){if(!synthControl)return;try{synthControl.setWarp(+$('#rate').value)}catch(e){}}
-function applyLoop(){
- const b=document.querySelector('#audio .abcjs-midi-loop');if(!b)return;
- const on=b.classList.contains('abcjs-pushed');if(on!==$('#loop').checked)b.click();
-}
-$('#rate').addEventListener('change',()=>{applyRate();savePrefs()});
-$('#loop').addEventListener('change',()=>{applyLoop();savePrefs()});
-$('#metro').addEventListener('change',()=>{loadAudio();savePrefs()});
-$('#tab').addEventListener('change',()=>{renderTune();savePrefs()});
 function onClick(abcElem){
- if(!synthControl||!abcElem)return;
+ if(!sc||!abcElem)return;
  let ms=abcElem.currentTrackMilliseconds;if(Array.isArray(ms))ms=ms[0];
  if(typeof ms!=='number')return;
- try{synthControl.seek(ms/1000,'seconds')}catch(e){}
+ ensureLoaded().then(()=>{
+  const intro=$('#metro').checked?visualObj.millisecondsPerMeasure():0;
+  const total=sc.timer&&sc.timer.lastMoment;if(!total)return;
+  const p=(ms+intro)*100/sc.warp/total;
+  playFrom(p);
+ }).catch(e=>errBox('Afspelen lukte niet: '+(e&&(e.message||e.status)||e)));
 }
-new ResizeObserver(()=>{if($('#player').hidden)return;const w=$('#paper').clientWidth;if(Math.abs(w-lastW)>40&&!document.querySelector('#audio .abcjs-midi-start.abcjs-pushed')){clearTimeout(tmr);tmr=setTimeout(renderTune,250)}}).observe($('#paper'));
+$('#rate').addEventListener('change',async()=>{
+ savePrefs();if(!sc)return;
+ if(sc.isLoaded){playBtn.classList.add('loading');try{await sc.setWarp(+$('#rate').value)}catch(e){}playBtn.classList.remove('loading');setPos(curPct());syncButton()}
+ else sc.warp=+$('#rate').value;
+});
+$('#loop').addEventListener('change',()=>{if(sc)sc.isLooping=$('#loop').checked;savePrefs()});
+$('#metro').addEventListener('change',()=>{setupAudio(true);savePrefs()});
+$('#tab').addEventListener('change',()=>{renderTune();savePrefs()});
+new ResizeObserver(()=>{if($('#player').hidden)return;const w=$('#paper').clientWidth;if(Math.abs(w-lastW)>40&&!(sc&&sc.isStarted)){clearTimeout(tmr);tmr=setTimeout(renderTune,250)}}).observe($('#paper'));
 
 /* ---------- home illustration: a flowing staff, notes lighting up in turn ---------- */
 const art=$('#heroart');let heroT=0,heroI=0;
@@ -495,6 +571,9 @@ function lightNext(){
 }
 function startHero(){stopHero();lightNext();if(!reduce)heroT=setInterval(lightNext,520)}
 function stopHero(){clearInterval(heroT)}
+
+/* diagnostics for the browser console */
+window.toots={get controller(){return sc},get tune(){return visualObj}};
 
 /* ---------- start ---------- */
 const last=allPieces().find(p=>p.id===prefs.last);

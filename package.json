@@ -13,14 +13,12 @@
   "dependencies": {
     "express": "^4.21.2"
   },
-  "optionalDependencies": {
-    "abcjs": "6.7.3"
-  },
   "files": [
     "index.js",
     "index.html",
     "favicon.svg",
     "soundfont/",
+    "vendor/",
     "examples/"
   ],
   "license": "MIT"
