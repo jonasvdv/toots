@@ -101,7 +101,7 @@ pre.sample{margin:0;background:var(--paper);color:#1d1b16;padding:14px;border-ra
 .tp-track:focus-visible{outline:none}.tp-track:focus-visible::before{box-shadow:0 0 0 2px var(--gold)}
 @media(max-width:440px){.transport{padding:0 10px 0 6px;gap:6px}.tp-btn{display:none}}
 .sheet{background:var(--paper);color:#1d1b16;border-radius:8px;box-shadow:0 1px 2px #0002,0 12px 32px #0001;padding:clamp(10px,2.5vw,32px);min-height:220px}
-#paper svg{display:block;max-width:100%;height:auto}
+#paper svg{display:block}
 #paper .abcjs-highlight{fill:#a0761f}
 #paper .abcjs-note,#paper .abcjs-rest{cursor:pointer}
 .hint{font-size:13px;color:var(--muted);margin:10px 2px 0}
@@ -269,7 +269,7 @@ K:C
 !mf!E4- EDEF | G6 C2 | A4- AGFE | D4 z4 | F6 GF | E2G2 C4 | !>(!D6 DC | B,4 z4!>)! |
 !mp!A4 (3A2G2F2 | G2E2 C4 | F4- FGFE | D4 z4 | !<(!A6 AB | c2G4E2 | A6 Bc | B4 z4!<)! |
 [K:clef=bass] !f!C4- CB,A,C | B,2E,4E,2 | A,6 G,F, || G,4 z2 C,2 |: A,6 A,B, | C2G,4E,2 |
-[1 !<(!F,4 (3F,2G,2A,2 | G,6 !staccato!C,2!<)! :|[2 !>(!F,6 E,D, | !fermata!C,8!>)! |]`}];
+[1 !<(!F,4 (3F,2G,2A,2 | G,6 .C,2!<)! :|[2 !>(!F,6 E,D, | !fermata!C,8!>)! |]`}];
 const NEW_ABC=`X:1
 T:Nieuw stuk
 M:4/4
@@ -506,22 +506,45 @@ track.addEventListener('pointercancel',()=>{dragging=false;track.classList.remov
 track.addEventListener('keydown',e=>{const d={ArrowRight:.05,ArrowUp:.05,ArrowLeft:-.05,ArrowDown:-.05}[e.key];if(d===undefined)return;e.preventDefault();seekTo(curPct()+d)});
 addEventListener('keydown',e=>{if(e.code!=='Space'||$('#player').hidden||e.target.closest('textarea,input,select,button,[role=slider]'))return;e.preventDefault();togglePlay()});
 
-function renderTune(){
+/* Where abcjs broke the lines: per section, the zero-based index of the last bar on every line but the last. */
+function lineBreaksOf(vo){
+ const secs=[];let sec=null;
+ for(const l of vo.lines){
+  if(!l.staff){sec=null;continue}
+  if(!sec){sec=[];secs.push(sec)}
+  sec.push(((l.staff[0]&&l.staff[0].voices[0])||[]).filter(e=>e.el_type==='bar').length);
+ }
+ return secs.map(c=>{const out=[];let n=0;c.forEach((b,i)=>{n+=b;if(b>0&&i<c.length-1)out.push(n-1)});return out});
+}
+/* Guitar music sounds an octave below the page. abcjs's default tab tuning assumes that, but with clef=treble-8
+   abcjs already reads the notes at sounding pitch, so the tab then needs the guitar's real tuning. */
+function guitarTab(abc){
+ const t={instrument:'guitar'};
+ if(/clef\s*=\s*(treble|G)-8\b/.test(abc))t.tuning=['E,,','A,,','D,','G,','B,','E'];
+ return t;
+}
+function renderTune(keepPlaying){
  if(!hasLib||!cur)return;
  const abc=ed.value;
  const w=$('#paper').clientWidth||700;
- const opts={add_classes:true,foregroundColor:'#1d1b16',staffwidth:Math.max(280,Math.min(w-24,960)),
+ const opts={add_classes:true,foregroundColor:'#1d1b16',staffwidth:Math.max(280,Math.min(w-30,960)),
   wrap:{minSpacing:1.8,maxSpacing:2.7,preferredMeasuresPerLine:w<520?2:4},scale:w<520?.85:1,clickListener:onClick};
- if($('#tab').checked)opts.tablature=[{instrument:'guitar',label:'Gitaar'}];
  let vo;
- try{vo=ABCJS.renderAbc('paper',abc,opts)[0]}catch(e){showWarn('De ABC kon niet worden gelezen: '+e.message);return}
+ try{
+  vo=ABCJS.renderAbc('paper',abc,opts)[0];
+  /* abcjs drops the tablature when it wraps lines itself: wrap first, then draw again on the same lines with the tab. */
+  if($('#tab').checked&&vo){
+   const o2=Object.assign({},opts,{lineBreaks:lineBreaksOf(vo),tablature:[guitarTab(abc)]});delete o2.wrap;
+   vo=ABCJS.renderAbc('paper',abc,o2)[0];
+  }
+ }catch(e){showWarn('De ABC kon niet worden gelezen: '+e.message);return}
  visualObj=vo;
  const warns=(vo&&vo.warnings)||[];
  if(warns.length){const tmp=document.createElement('div');showWarn(warns.slice(0,4).map(h=>{tmp.innerHTML=h;return tmp.textContent}).join('\n'))}else hideWarn();
  const t=titleOf(abc);$('#title').textContent=t;document.title=t+' · Toots';
  const meta=[head(abc,'M')&&'maat '+head(abc,'M'),head(abc,'Q')&&'tempo '+head(abc,'Q'),head(abc,'K')&&'toonsoort '+head(abc,'K').replace(/clef=\S+/,'').trim(),head(abc,'R')].filter(Boolean);
  $('#meta').textContent=meta.join(' · ')||'—';
- lastW=w;setupAudio(false);
+ lastW=w;setupAudio(!!keepPlaying);
 }
 function onClick(abcElem){
  if(!sc||!abcElem)return;
@@ -541,7 +564,7 @@ $('#rate').addEventListener('change',async()=>{
 });
 $('#loop').addEventListener('change',()=>{if(sc)sc.isLooping=$('#loop').checked;savePrefs()});
 $('#metro').addEventListener('change',()=>{setupAudio(true);savePrefs()});
-$('#tab').addEventListener('change',()=>{renderTune();savePrefs()});
+$('#tab').addEventListener('change',()=>{renderTune(true);savePrefs()});
 new ResizeObserver(()=>{if($('#player').hidden)return;const w=$('#paper').clientWidth;if(Math.abs(w-lastW)>40&&!(sc&&sc.isStarted)){clearTimeout(tmr);tmr=setTimeout(renderTune,250)}}).observe($('#paper'));
 
 /* ---------- home illustration: a flowing staff, notes lighting up in turn ---------- */
