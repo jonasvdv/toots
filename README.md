@@ -1,4 +1,6 @@
-# ABC-oefenspeler
+# Toots
+
+Named after Toots Thielemans, the Brussels jazz musician who started out on guitar.
 
 Practice player for sheet music written in [ABC notation](https://abcnotation.com/). Paste or import ABC, see the score (rendered by [abcjs](https://www.abcjs.net/)), and play it back with recorded instrument samples.
 
@@ -24,10 +26,10 @@ npm start          # http://localhost:3000  (PORT / HOST env vars to change)
 ### Mount in an existing Express app
 ```js
 const express = require('express');
-const { createRouter } = require('abc-oefenspeler'); // or require('./abc-oefenspeler')
+const { createRouter } = require('toots'); // or require('./toots')
 
 const app = express();
-app.use('/oefenspeler', createRouter());   // served at /oefenspeler/
+app.use('/toots', createRouter());   // served at /toots/
 app.listen(3000);
 ```
 `createRouter({ maxAge: '7d' })` sets the cache lifetime for samples. `createApp()` returns a standalone app.

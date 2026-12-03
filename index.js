@@ -1,10 +1,10 @@
 'use strict';
 /**
- * ABC-oefenspeler — static server.
+ * Toots — ABC practice player, static server.
  *
  * Run standalone:   node index.js            (PORT and HOST env vars, default 3000 / 0.0.0.0)
- * Mount elsewhere:  const { createRouter } = require('abc-oefenspeler');
- *                   app.use('/oefenspeler', createRouter());
+ * Mount elsewhere:  const { createRouter } = require('toots');
+ *                   app.use('/toots', createRouter());
  */
 const path = require('path');
 const fs = require('fs');
@@ -88,7 +88,7 @@ if (require.main === module) {
   const host = process.env.HOST || '0.0.0.0';
   const server = createApp().listen(port, host, () => {
     const shown = host === '0.0.0.0' ? 'localhost' : host;
-    console.log(`ABC-oefenspeler draait op http://${shown}:${port}/`);
+    console.log(`Toots draait op http://${shown}:${port}/`);
     if (!findAbcjs()) console.log('Tip: npm install abcjs om ook zonder internet te werken.');
   });
   const stop = () => server.close(() => process.exit(0));

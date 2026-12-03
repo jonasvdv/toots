@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ABC-oefenspeler</title>
+<title>Toots</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;1,500&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm, like a page from a theory workbook
@@ -66,8 +66,8 @@ textarea{width:100%;min-height:320px;resize:vertical;font:14px/1.5 ui-monospace,
 @media(max-width:440px){.opts{gap:8px 12px}.chk{gap:6px}}
 </style></head><body>
 <div class="band">
-<span class="tag">Oefenspeler</span>
-<h1 id="title">ABC-oefenspeler</h1>
+<span class="tag">Toots</span>
+<h1 id="title">Toots</h1>
 <p class="sub" id="meta">Laad of schrijf ABC-notatie; partituur en klank volgen vanzelf.</p>
 
 <div class="row"><div id="audio"></div></div>
@@ -277,7 +277,7 @@ function renderTune(){
  visualObj=vo;
  const warns=(vo&&vo.warnings)||[];
  if(warns.length){const tmp=document.createElement('div');showWarn(warns.slice(0,4).map(h=>{tmp.innerHTML=h;return tmp.textContent}).join('\n'))}else hideWarn();
- const t=titleOf(abc);$('#title').textContent=t;document.title=t+' · ABC-oefenspeler';
+ const t=titleOf(abc);$('#title').textContent=t;document.title=t+' · Toots';
  const meta=[head(abc,'M')&&'maat '+head(abc,'M'),head(abc,'Q')&&'tempo '+head(abc,'Q'),head(abc,'K')&&'toonsoort '+head(abc,'K').replace(/clef=\S+/,'').trim(),head(abc,'R')].filter(Boolean);
  $('#meta').textContent=meta.join(' · ')||'—';
  lastW=w;loadAudio();

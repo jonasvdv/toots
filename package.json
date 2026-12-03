@@ -1,5 +1,5 @@
 {
-  "name": "abc-oefenspeler",
+  "name": "toots",
   "version": "1.0.0",
   "description": "Practice player for ABC music notation: editor, abcjs score, sampled playback, library",
   "main": "index.js",
